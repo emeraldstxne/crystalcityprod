@@ -910,7 +910,7 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
         {"@type":"Question","name":"Am I locked into a contract?","acceptedAnswer":{"@type":"Answer","text":"No. Monthly work is month-to-month, with 14 days' notice to pause or cancel. One-off projects are scoped and agreed up front."}},
         {"@type":"Question","name":"Where do you shoot, and can you come to me?","acceptedAnswer":{"@type":"Answer","text":"We have crews in Dallas\u2013Fort Worth, Miami, Chicago, New York and Los Angeles, with no travel charge in those metros. Anywhere else, we fly out or direct a vetted local crew, and our editors handle post either way. Travel is quoted per project."}},
         {"@type":"Question","name":"Who owns the footage and the final videos?","acceptedAnswer":{"@type":"Answer","text":"You do. You get full commercial rights to everything we produce for you, plus the raw files on request. We only ask permission to feature work in our portfolio."}},
-        {"@type":"Question","name":"How do payments work?","acceptedAnswer":{"@type":"Answer","text":"Monthly clients are billed on the same date each month. One-off projects are 50% to book (you can pay the deposit securely online from your quote) and 50% before final delivery."}}
+        {"@type":"Question","name":"How do payments work?","acceptedAnswer":{"@type":"Answer","text":"Monthly clients are billed on the same date each month. One-off projects are 50% to book (we send a secure payment link once your scope is confirmed) and 50% before final delivery."}}
       ]
     }
   ]
@@ -1222,7 +1222,7 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
       <details><summary>Who owns the footage and the final videos?</summary>
         <div class="ans">You do. You get full commercial rights to everything we produce for you, plus the raw files on request. We only ask permission to feature work in our portfolio.</div></details>
       <details><summary>How do payments work?</summary>
-        <div class="ans">Monthly clients are billed on the same date each month. One-off projects are 50% to book (you can pay the deposit securely online from your quote) and 50% before final delivery.</div></details>
+        <div class="ans">Monthly clients are billed on the same date each month. One-off projects are 50% to book (we send a secure payment link once your scope is confirmed) and 50% before final delivery.</div></details>
     </div>
   </div>
 </section>
@@ -1338,7 +1338,6 @@ const DEFAULTS={
  extras:{photos:300,photosNp:150,photoCount:10,call:150,subs:15,drone:200,rush:.25,callNp:100,droneNp:100,rushNp:.15},
  travel:{other:750},
  clientMult:{local:1,realestate:1,religious:.8,creator:.95,brand:1.15,other:1},
- cost:{shooter:250,shooterAway:300,reel:50,big:200,fee:.03,warn:.35},
  visits:{minPrice:2400,minPriceNp:2100,max:4,hours:2},
  minProject:750,
  minEdit:300,
@@ -1426,7 +1425,7 @@ function calcCustom(S,R){
  }
  if(S.film&&S.shoots>0&&!inMetro(S)&&S.travel>0)add('Travel and lodging (estimate)','Final travel is quoted per project',S.travel,rec,false);
  return finish(L,{title:TYPES[t]+' · '+(rec?'Ongoing, monthly':'One-time project'),mode:S.mode,hardFloor:(S.edit&&nVid>0)?R.minEdit:0,floorRec:rec,contents:(function(){ const recTot=L.filter(l=>l.rec&&!/^Travel/.test(l.label)).reduce((a,l)=>a+l.amt,0);
-  const v=(rec&&S.film&&S.shoots>0&&recTot>=visitMin(S,R))?['Filming:','Can be split into 1 to '+R.visits.max+' visits a month, up to '+R.visits.hours+' hrs each, so we can cover more than one day']:[];
+  const v=(rec&&S.film&&S.shoots>0&&S.hours<=R.visits.hours&&recTot>=visitMin(S,R))?['Filming:','Can be split into 1 to '+R.visits.max+' visits a month, up to '+R.visits.hours+' hrs each, so we can cover more than one day']:[];
   const c=v.concat(mgmtItems?['Social media management includes:'].concat(mgmtItems):[]); return c.length?c:null; })()});
 }
 
@@ -1436,7 +1435,7 @@ function visitsBase(p,R){ return !!(p&&p.mode==='monthly'&&p.shoot&&!p.noVisits)
 function pkgListTotal(S,R){ const p=PKG_BY_ID[S.pkg]; if(!p)return 0; let t=R.pkg[p.id]+(S.pkgReels||0)*R.pkgExtraReel;
  if(p.mode==='monthly'){ const pc=pkgPc(S); t+=pc<1?0:S.pkgMgmt==='full'?(R.mgmt.first-R.mgmt.eFirst)+(pc-1)*platRate(S,R,true):(pc-1)*platRate(S,R,false); } return t; }
 function visitMin(S,R){ return isNp(S)?R.visits.minPriceNp:R.visits.minPrice; }
-function visitsOK(S,R){ const p=PKG_BY_ID[S.pkg]; return visitsBase(p,R)&&pkgListTotal(S,R)>=visitMin(S,R); }
+function visitsOK(S,R){ const p=PKG_BY_ID[S.pkg]; return !S.pkgBaseShoot&&visitsBase(p,R)&&pkgListTotal(S,R)>=visitMin(S,R); }
 function visitCount(S,R){ const p=PKG_BY_ID[S.pkg]; return Math.max(1,Math.min(R.visits.max,Math.round(S.pkgVisits)||(p?p.cost[0]:1)||1)); }
 function visitLine(R,n,p){ const ev=p&&p.id==='community'?' for your events, programs or talks':''; return n?plural(n,'filming visit')+' a month'+ev+', up to '+R.visits.hours+' hrs each':'1 to '+R.visits.max+' filming visits a month'+ev+', up to '+R.visits.hours+' hrs each'+(ev?'':', so we can cover more than one day'); }
 const HALF_DAY='1 half-day shoot a month (up to 4 hrs)';
@@ -1531,44 +1530,6 @@ function calcTier(S,R,k){
  if(res.lines.length)res.contents=(res.contents||[]).concat(['Revisions and scheduling:'],TIER_ITEMS[k]);
  return res;
 }
-function shooterRate(S,R){ return S.loc===METROS[0]?R.cost.shooter:R.cost.shooterAway; }
-function hireCost(S,R,visitsOverride){
- let s=0,r=0,b=0,rec;
- if(S.tab==='custom'){ rec=S.mode==='monthly';
-  if(S.film&&S.shoots>0)s=S.shoots*(1+(S.crew||0));
-  if(S.edit){ r=S.nReel||0; b=(S.nStd||0)+(S.nLong||0)+(S.nFeature||0); } }
- else { const p=PKG_BY_ID[S.pkg]; if(!p)return null; rec=p.mode==='monthly'; s=p.cost[0]; if(visitsOK(S,R)&&s>0)s=visitsOverride||visitCount(S,R); r=p.cost[1]+(S.pkgReels||0); b=p.cost[2]; }
- const rate=shooterRate(S,R), away=S.loc!==METROS[0];
- const pf=[], pe=[];
- if(s>0)pf.push(plural(s,'videographer booking')+' × '+money(rate)+(away?' (outside DFW rate)':''));
- if(r>0)pe.push(plural(r,'Reel edit')+' × '+money(R.cost.reel));
- if(b>0)pe.push(plural(b,'larger edit')+' × '+money(R.cost.big));
- const film=s*rate, edit=r*R.cost.reel+b*R.cost.big;
- return {s,r,b,rec,rate,away,film,edit,partsFilm:pf,partsEdit:pe,parts:pf.concat(pe),total:film+edit};
-}
-function profitFor(S,res,R){
- const c=hireCost(S,R); if(!c)return null;
- let rev=0; for(const l of res.lines){ if(l.rec===c.rec&&!/^Travel/.test(l.label))rev+=l.amt; }
- if(rev<=0)return null;
- const per=c.rec?' a month':'', fee=rev*R.cost.fee;
- const sc=(label,cost,parts)=>{ const keep=rev-cost-fee; return {label,cost,keep,pct:keep/rev,parts}; };
- const rows=[];
- if(c.film>0&&c.edit>0){ rows.push(sc('Hire everything out',c.total,c.parts)); rows.push(sc('You film, an editor edits',c.edit,c.partsEdit)); rows.push(sc('A videographer films, you edit',c.film,c.partsFilm)); }
- else if(c.film>0)rows.push(sc('Hire the videographer',c.film,c.partsFilm));
- else if(c.edit>0)rows.push(sc('Hire the editing out',c.edit,c.partsEdit));
- const own=sc('Do all of it yourself',0,[]);
- const worst=rows.length?rows[0]:own;
- const cls=worst.keep<=0?'bad':worst.pct<R.cost.warn?'warn':'ok';
- const fmt=x=>'• '+x.label+(x.parts.length?' ('+x.parts.join(' + ')+' = '+money(x.cost)+')':'')+': '+(x.keep>0?'you keep '+money(x.keep)+per+' ('+pctText(x.pct)+')':'a loss of '+money(-x.keep)+per);
- const head=rows.length?'Out of '+money(rev)+per+', after about '+pctText(R.cost.fee)+' payment fees ('+money(fee)+per+'):':'Nothing to hire out here. Out of '+money(rev)+per+', after about '+pctText(R.cost.fee)+' payment fees ('+money(fee)+per+'), you keep '+money(own.keep)+per+'.';
- let vline='';
- if(S.tab!=='custom'){ const p=PKG_BY_ID[S.pkg]; if(visitsOK(S,R)&&visitCount(S,R)<R.visits.max){
-   const c2=hireCost(S,R,R.visits.max), k2=rev-c2.total-fee;
-   vline='\nIf they use all '+R.visits.max+' visits a month and you hire every visit out: videographer cost '+money(c2.film)+', so you keep '+money(k2)+per+' ('+pctText(k2/rev)+') hiring everything. Film the extra visits yourself to protect the margin.'; } }
- const text=head+(rows.length?'\n'+rows.concat(own).map(fmt).join('\n'):'')+
-  (cls==='warn'?'\nThin if you hire everything out. Film or edit part of this yourself, or raise the price.':cls==='bad'?'\nDo not hire this one out at this price.':'')+vline;
- return {cost:worst.cost,rev,keep:worst.keep,pct:worst.pct,cls,rec:c.rec,fee,rows,own,text};
-}
 function priceText(r){ return [r.once>0?money(r.once):'',r.rec>0?money(r.rec)+'/mo':''].filter(Boolean).join(' + '); }
 /* ---- form -> suggestion mapper (mirrors the quote generator's own engine) ---- */
 const PTYPE_MAP={'Commercial':'commercial','Real estate':'realestate','Event coverage':'event','Short film':'shortfilm','Documentary':'documentary','Music video':'musicvideo','Social media content':'social','Other':'other'};
@@ -1578,6 +1539,8 @@ const SHOOTS_MAP={'1–4':1,'5–12':1,'13–20':2,'20+':3};
 const HRS_MAP={'Up to 2 hours':2,'Half day (up to 4 hrs)':4,'Full day (up to 8 hrs)':8};
 const VISITS_MAP={'1':1,'2':2,'3–4':3};
 const PKG_SHOOT_FIXED=['reel-day','event-highlight','spot','content-engine','content-ads','community'];
+/* Filming a monthly package covers without the split-visit option: shoots a month and hours each. */
+const PKG_BASE_SHOOT={'content-engine':{n:1,h:4},'content-ads':{n:1,h:4},'community':{n:2,h:4}};
 const BUDGET_MAP={'Under $1,000':'u1','$1,000–$2,500':'b1','$2,500–$5,000':'b2','$5,000+':'b3'};
 const SOCIAL_PLATFORMS=['Instagram','TikTok','YouTube','Facebook','LinkedIn'];
 
@@ -1645,12 +1608,27 @@ function suggestFromForm(raw,R){
  
  if(pkgPick.id&&manage&&PKG_BY_ID[pkgPick.id].mode!=='monthly'){ pkgPick.why='Management was also requested, which a one-time package does not include, so it uses the custom estimate'; pkgPick.id=null; }
  if(pkgPick.id&&film&&PKG_SHOOT_FIXED.includes(pkgPick.id)&&(hrs>=8||(mode==='monthly'&&visitsN>=3&&hrs>=4))){ pkgPick.why='The shoot length or number of shoots asked for is bigger than what the fixed package covers, so it uses the custom estimate'; pkgPick.id=null; }
+ /* A monthly package is only quoted when the answers fit what it covers: the number of videos,
+    and the shoots and hours (either its split visits or its base shoot). Otherwise the custom
+    estimate, built from their exact answers, is used instead. */
+ let baseShoot=false;
+ if(pkgPick.id&&PKG_BY_ID[pkgPick.id].mode==='monthly'){
+  const p=PKG_BY_ID[pkgPick.id], vids=p.cost[1]+p.cost[2];
+  const wantShoots=film?((mode==='monthly'&&visitsN)?visitsN:(SHOOTS_MAP[countLabel]||1)):0;
+  if(countGuess!=null&&countGuess>vids){ pkgPick.why='They asked for '+countLabel+' videos a month, more than the '+vids+' in '+p.name+', so it uses the custom estimate'; pkgPick.id=null; }
+  else if(film&&p.shoot&&!p.noVisits&&(hrsLabel in HRS_MAP)){
+   const base=PKG_BASE_SHOOT[p.id]||{n:1,h:4};
+   const fitsVisits=wantShoots<=R.visits.max&&hrs<=R.visits.hours, fitsBase=wantShoots<=base.n&&hrs<=base.h;
+   if(!fitsVisits&&!fitsBase){ pkgPick.why='They asked for '+plural(wantShoots,'shoot')+' a month of up to '+hrs+' hrs each, more filming than '+p.name+' covers, so it uses the custom estimate'; pkgPick.id=null; }
+   else if(!fitsVisits) baseShoot=true;
+  }
+ }
  if(pkgPick.id){
-  const pS=makeState(R); Object.assign(pS,{clientType,loc,travel,pkgVisits:(PKG_BY_ID[pkgPick.id].mode==='monthly'?visitsN:0),pkg:pkgPick.id,pkgMgmt:(manage?'full':'none'),pkgPlat:pc,pkgRush:extras.includes('Rush turnaround')&&PKG_BY_ID[pkgPick.id].mode!=='monthly',pick:'target'});
+  const pS=makeState(R); Object.assign(pS,{clientType,loc,travel,pkgBaseShoot:baseShoot,pkgVisits:(PKG_BY_ID[pkgPick.id].mode==='monthly'?visitsN:0),pkg:pkgPick.id,pkgMgmt:(manage?'full':'none'),pkgPlat:pc,pkgRush:extras.includes('Rush turnaround')&&PKG_BY_ID[pkgPick.id].mode!=='monthly',pick:'target'});
   pkgResult={state:pS,res:calcTier(pS,R,'target'),why:pkgPick.why,pkg:PKG_BY_ID[pkgPick.id]};
  }
  const customResult={state:S,res:calcTier(S,R,'target')};
- return {pkgResult,customResult,facts:{need,ptypes,term,mode,countLabel,countGuess,who,clientType,whereSel,cityOther,inFive,travel,marketing,ads,hrsLabel,hrs,visitsLabel,visitsN,platformsSel,pc,extras,budgetLabel,budget,start:one('start')}};
+ return {pkgResult,customResult,pkgWhy:pkgResult?'':pkgPick.why,facts:{need,ptypes,term,mode,countLabel,countGuess,who,clientType,whereSel,cityOther,inFive,travel,marketing,ads,hrsLabel,hrs,visitsLabel,visitsN,platformsSel,pc,extras,budgetLabel,budget,start:one('start')}};
 }
 const GEN_URL='https://claude.ai/artifact/5Xw4rrR7ZBDEjKGZ2zsFMM';
 function fmtList(items){ return items.length?items.join(', '):'—'; }
@@ -1658,14 +1636,14 @@ function tierLine(res){ const parts=[]; if(res.once>0)parts.push(money(res.once)
 function tiers3(S,R){ return ['low','target','high'].map(k=>PICKS[k]+': '+tierLine(calcTier(S,R,k))).join('  ·  '); }
 
 function buildReport(name,email,raw,R){
- const {pkgResult,customResult,facts}=suggestFromForm(raw,R);
+ const {pkgResult,customResult,pkgWhy,facts}=suggestFromForm(raw,R);
  const primary=pkgResult||customResult;
  const lines=(r)=>r.lines.map(l=>'- '+l.label+(l.detail?' ('+l.detail+')':'')+': '+money(l.amt)+(l.rec?'/mo':'')).join('\n');
  const contents=(r)=>(r.contents||[]).map(c=>(/:$/.test(c)?c:'- '+c)).join('\n');
 
  const why=[];
  why.push('Services picked: '+fmtList(facts.need)+' -> filming '+(customResult.state.film?'yes':'no')+', editing '+(customResult.state.edit?'yes':'no')+', management '+(customResult.state.manage?'yes':'no')+', ads '+(customResult.state.ads?'yes':'no'));
- why.push('Project type(s): '+fmtList(facts.ptypes)+(pkgResult?' -> '+pkgResult.why:' -> used "'+TYPES[customResult.state.type]+'" pricing in the custom estimate'));
+ why.push('Project type(s): '+fmtList(facts.ptypes)+(pkgResult?' -> '+pkgResult.why:' -> '+(pkgWhy?pkgWhy+' (priced as "'+TYPES[customResult.state.type]+'")':'used "'+TYPES[customResult.state.type]+'" pricing in the custom estimate')));
  const actualMode=(pkgResult?pkgResult.pkg.mode:customResult.state.mode);
  why.push('Ongoing or one-time: '+(facts.term||'not answered')+' -> priced as '+(actualMode==='monthly'?'ongoing, monthly':'one-time')+(facts.term?(actualMode!==facts.mode?' (switched to match the suggested package)':''):' (not answered, assumed from the other answers)'));
  if(customResult.state.edit) why.push('Videos: '+(facts.countLabel||'not answered')+' -> used about '+(facts.countGuess==null?'6 reels and 2 longer videos (a guess, since this was not answered)':customResult.state.nReel+' Reels and '+customResult.state.nStd+' standard videos')+' in the custom estimate');
@@ -1687,16 +1665,13 @@ function buildReport(name,email,raw,R){
  if(fit) out['3. Fits their stated budget?']=fit.text;
  out['4. What to offer']=contents(primary.res)||'(nothing priced — check their answers, something may be missing)';
  out['5. Price breakdown']=lines(primary.res);
- const pf=profitFor(primary.state,primary.res,R);
- out['6. Your profit (not for the client)']=pf?pf.text:'Nothing priced here yet, so there is no profit to work out.';
  if(pkgResult && customResult.res.lines.length){
-  const pf2=profitFor(customResult.state,customResult.res,R);
-  out['7. Cross-check: built from their exact answers instead']=tierLine(customResult.res)+'\n'+lines(customResult.res)+(pf2?'\n'+pf2.text:'');
+  out['6. Cross-check: built from their exact answers instead']=tierLine(customResult.res)+'\n'+lines(customResult.res);
  }
- out['8. Why this number']=why.map(w=>'- '+w).join('\n');
- out['9. Terms to offer']=termsList(primary.res,R).join('\n');
- out['10. Adjust it yourself']='Open the quote generator to change rates, pick a different package or tier, and copy a client-ready message: '+GEN_URL;
- out['11. Note']='The numbers above are an automated suggestion to save you a step — sanity-check before replying.';
+ out['7. Why this number']=why.map(w=>'- '+w).join('\n');
+ out['8. Terms to offer']=termsList(primary.res,R).join('\n');
+ out['9. Adjust it yourself']='Open the quote generator to change rates, pick a different package or tier, and copy a client-ready message: '+GEN_URL;
+ out['10. Note']='The numbers above are an automated suggestion to save you a step — sanity-check before replying.';
  return out;
 }
  return { buildReport: function(name,email,raw){ const R=JSON.parse(JSON.stringify(DEFAULTS)); return buildReport(name,email,raw,R); },
@@ -1822,6 +1797,10 @@ function buildReport(name,email,raw,R){
      submission already triggers — never a second message. If the pricing
      engine hiccups for any reason, the plain submission still goes through
      untouched; a quote suggestion is a bonus, not a requirement. */
+  /* Automatic quotes carry no payment link: scope is confirmed with the client first, then the
+     right Stripe link (PAY_LINKS below) is sent by hand. Set to true to put the pay link back
+     into automatic quotes and the on-screen quote. */
+  const AUTO_PAY_LINK = false;
   /* Client copy: sent from our own Google Apps Script, not FormSubmit. It carries only the
      client-safe quote (no profit math, no internal notes) plus the secure pay link when one applies. */
   function payUrlFor(cq, email){
@@ -1837,7 +1816,12 @@ function buildReport(name,email,raw,R){
       const cq = CCQuote.clientQuote(data['Name'], data['Email'], collectRaw());
       if(!cq) return;
       let text = cq.text;
-      const href = payUrlFor(cq, data['Email']);
+      const href = AUTO_PAY_LINK ? payUrlFor(cq, data['Email']) : '';
+      if(!href){
+        const block = 'NEXT STEP\nWe\u2019ll review your answers and confirm the scope and price with you. Once you approve them, we\u2019ll send you a secure payment link.\n\n';
+        const k = text.lastIndexOf('This is a suggested quote based on your answers.');
+        text = k > -1 ? text.slice(0, k) + block + text.slice(k) : text + '\n\n' + block;
+      }
       if(href){
         const amt = '$' + ((cq.pay.custom ? cq.pay.cents : PAY_LINKS[cq.pay.id].amount) / 100).toLocaleString('en-US');
         const block = cq.pay.custom
@@ -1927,7 +1911,7 @@ function buildReport(name,email,raw,R){
     }
     add('p', 'qq-fine', 'Your full breakdown and terms are in the email we\u2019re sending you. We\u2019ll confirm the scope and final pricing with you within one business day.');
     const payBox = add('div', 'qq-pay');
-    const pk = cq.pay && PAY_LINKS[cq.pay.id];
+    const pk = AUTO_PAY_LINK && cq.pay && PAY_LINKS[cq.pay.id];
     if(pk && (cq.pay.custom || pk.amount === cq.pay.cents)){
       let href = pk.url;
       const em = String(data['Email'] || '').trim();

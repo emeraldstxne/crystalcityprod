@@ -1,0 +1,561 @@
+/* =====================================================================
+   CRYSTAL CITY — CINEMATIC SCROLL ENGINE
+   Reads window.CINE_CONFIG (assets/cine/config.js). One timeline drives
+   everything: scroll position → (film, frame) → canvas picture, billboard
+   placement and caption. Scrolling stops = camera stops; scrolling back
+   retraces the same path.
+   You shouldn't need to edit this file — change config.js instead.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var C = window.CINE_CONFIG;
+  var sec = document.getElementById('top');
+  if (!C || !sec) return;
+  var stage = sec.querySelector('.cine-stage');
+  var canvas = sec.querySelector('.cine-canvas');
+  var copy = sec.querySelector('.cine-copy');
+  var signsEl = sec.querySelector('.cine-signs');
+  var capEl = sec.querySelector('.cine-caption');
+  var poster = sec.querySelector('.cine-poster');
+  var skip = sec.querySelector('.cine-skip');
+  var listEl = sec.querySelector('.cine-list');
+  var SW = 1920, SH = 1080;           // source film size
+  var S = C.services.concat(C.stops || []);   // every sign on the timeline, in order
+
+  /* ---------- shared: readable service list (static mode + screen readers) */
+  if (listEl) listEl.innerHTML = C.services.map(function (s) {
+    return '<li><span class="cl-n">' + s.n + '</span><b>' + esc(s.title) + '</b><span class="cl-d">' + esc(s.desc) + '</span></li>';
+  }).join('');
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- static fallback: reduced motion, no canvas, or media failure */
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  var ctx = canvas && canvas.getContext && canvas.getContext('2d');
+  function goStatic(reason) {
+    if (sec.classList.contains('is-static')) return;
+    sec.classList.add('is-static'); sec.classList.remove('is-live');
+    sec.style.height = '';
+    if (copy) { copy.style.cssText = ''; copy.removeAttribute('inert'); }
+    window.removeEventListener('scroll', onScroll);
+    if (window.console && reason) console.info('[cine] static mode:', reason);
+  }
+  if (!ctx || (rm && rm.matches)) { goStatic(!ctx ? 'no canvas' : 'reduced motion'); return; }
+  if (rm && rm.addEventListener) rm.addEventListener('change', function (e) { if (e.matches) goStatic('reduced motion'); });
+
+  /* ---------- layout / device class ------------------------------------ */
+  var W = 0, H = 0, DPR = 1, phone = false, tier = 'd';
+  function isPhone() { return innerWidth < 760 || innerWidth / innerHeight < 0.9; }
+  var device = isPhone() ? 'm' : 'd';
+  tier = (C.media && C.media.forceTier) || device;   // which frame set to load (forceTier is only for lightweight previews)
+
+  /* ---------- frame sequences ----------------------------------------- */
+  function pad(i) { return (i < 10 ? '00' : i < 100 ? '0' : '') + i; }
+  function Seq(dir, last, step, prefix) {
+    this.imgs = []; this.ok = []; this.idx = [];
+    for (var i = 0; i <= last; i += step) this.idx.push(i);
+    if (this.idx[this.idx.length - 1] !== last) this.idx.push(last);
+    this.dir = dir; this.prefix = prefix || '';
+  }
+  Seq.prototype.url = function (i) { return C.media.base + this.dir + '/' + this.prefix + pad(i) + '.webp'; };
+  Seq.prototype.load = function (i, prio, warm) {
+    var self = this;
+    if (this.imgs[i]) return this.imgs[i].p;
+    var im = new Image(); im.decoding = 'async';
+    if (prio && 'fetchPriority' in im) im.fetchPriority = prio;
+    var p = new Promise(function (res) {
+      im.onload = function () {
+        failures = 0;
+        // a frame only becomes drawable once it is decoded, so a scroll never waits on a decode
+        function ready() { if (self.imgs[i] && self.imgs[i].im === im) { self.ok[i] = true; lastKey = ''; queueRender(); } res(true); }
+        if (im.decode) im.decode().then(ready, ready); else ready();
+      };
+      im.onerror = function () { failures++; res(false); };
+    });
+    im.src = this.url(i); this.imgs[i] = { im: im, p: p };
+    return p;
+  };
+  /* memory + bandwidth: only a window of frames around the camera stays loaded,
+     plus a sparse "backbone" (every k-th frame) so a fast scroll or a jump
+     always has something to show while the exact frames stream in. */
+  Seq.prototype.pos = function (f) {
+    var idx = this.idx, lo = 0, hi = idx.length - 1;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (idx[mid] < f) lo = mid + 1; else hi = mid; }
+    return lo > 0 && f - idx[lo - 1] < idx[lo] - f ? lo - 1 : lo;
+  };
+  Seq.prototype.drop = function (i) {
+    var o = this.imgs[i]; if (!o) return;
+    o.im.onload = o.im.onerror = null; o.im.removeAttribute('src');
+    delete this.imgs[i]; this.ok[i] = false;
+  };
+  Seq.prototype.window = function (f, radius, k, all, noBackbone) {
+    var n = this.idx.length, pc = this.pos(f), p, i, d;
+    for (p = 0; p < n; p++) {
+      i = this.idx[p]; d = Math.abs(p - pc);
+      if (all || d <= radius) { if (!this.imgs[i]) this.load(i, d <= 4 ? 'high' : 'low', d <= radius); }
+      else if (p % k === 0 || p === n - 1) { if (!noBackbone && !this.imgs[i]) this.load(i, 'low'); }
+      else if (this.imgs[i]) this.drop(i);
+    }
+  };
+  /* coarse-to-fine order so scrubbing works while the rest streams in */
+  Seq.prototype.order = function () {
+    var n = this.idx.length, seen = {}, out = [];
+    [16, 8, 4, 2, 1].forEach(function (st) { for (var k = 0; k < n; k += st) if (!seen[k]) { seen[k] = 1; out.push(k); } });
+    if (!seen[n - 1]) out.push(n - 1);
+    var idx = this.idx; return out.map(function (k) { return idx[k]; });
+  };
+  /* nearest decoded frames around a fractional frame, for blending */
+  Seq.prototype.pair = function (f) {
+    var idx = this.idx, lo = null, hi = null, i;
+    for (i = idx.length - 1; i >= 0; i--) if (idx[i] <= f && this.ok[idx[i]]) { lo = idx[i]; break; }
+    for (i = 0; i < idx.length; i++) if (idx[i] >= f && this.ok[idx[i]]) { hi = idx[i]; break; }
+    if (lo === null && hi === null) return null;
+    if (lo === null) return { a: hi, b: hi, t: 0 };
+    if (hi === null || hi === lo) return { a: lo, b: lo, t: 0 };
+    // hold each real frame and cross-fade only briefly: a long blend of two moving frames looks like a soft double image
+    var t = (f - lo) / (hi - lo), gap = hi - lo;
+    if (gap > 1) t = t < 0.32 ? 0 : t > 0.68 ? 1 : (t - 0.32) / 0.36;
+    return { a: lo, b: hi, t: t };
+  };
+
+  var M = C.media, failures = 0;
+  var HD = C.handoff[device === 'm' ? 'phone' : 'desktop'];
+  var LS = M.logoStep || 1;                       // emblem frame spacing on disk (1 = every frame)
+  var logo = new Seq('logo/' + tier, HD.holdFrame, LS);
+  var keyed = new Seq('logo/' + tier, HD.holdFrame, LS, 'k');
+  keyed.idx = keyed.idx.filter(function (i) { return i >= M.keyedFrom; });
+  /* the city film is the original shot plus the two extra scenes; M.parts
+     says which frame numbers exist on disk for this device */
+  var city = new Seq('city/' + tier, 0, 1);
+  city.idx = [];
+  M.parts.forEach(function (p) {
+    var st = tier === 'm' ? p.m : p.d;
+    for (var s = p.base === 0 ? 0 : st; s <= p.n; s += st) city.idx.push(p.base + s);
+    if (city.idx[city.idx.length - 1] !== p.base + p.n) city.idx.push(p.base + p.n);
+  });
+  var KEEP = 6, RAD = device === 'm' ? 14 : 36;   // backbone spacing, window radius (in frames kept)
+  var lastMgr = null, bbReady = false;
+  function manage(cityF) {
+    var key = Math.round(cityF / 2);
+    if (key === lastMgr) return; lastMgr = key;
+    city.window(cityF, RAD, KEEP, false, !bbReady);   // (the emblem film is small, so it stays fully loaded)
+  }
+
+  /* load: first frame now, the whole emblem hand-off next, then a sparse
+     backbone of the city; exact frames around the camera stream in as you scroll */
+  function loadAll() {
+    logo.load(0, 'high').then(function (ok) {
+      if (!ok) { goStatic('poster frame failed'); return; }
+      sec.classList.add('is-ready'); queueRender();
+      var jobs = [];
+      logo.order().forEach(function (i) { jobs.push([logo, i]); });
+      keyed.idx.forEach(function (i) { jobs.push([keyed, i]); });
+      var bb = {}; city.idx.forEach(function (i, p) { if (p % KEEP === 0 || p === city.idx.length - 1) bb[i] = 1; });
+      city.order().forEach(function (i) { if (bb[i]) jobs.push([city, i]); });
+      var inflight = 0, k = 0, MAX = 6;
+      (function pump() {
+        while (inflight < MAX && k < jobs.length) {
+          var j = jobs[k++]; inflight++;
+          j[0].load(j[1], 'low').then(function () { inflight--; if (failures > 8) goStatic('frames failed to load'); else pump(); });
+        }
+        if (k >= jobs.length && !inflight) { bbReady = true; lastMgr = null; lastKey = ''; queueRender(); }
+      })();
+    });
+  }
+
+  /* ---------- TIMELINE: the single source of truth --------------------- */
+  var PACE = C.pace || 1;
+  var segs = [], total = 0;
+  function seg(kind, len, f0, f1) { segs.push({ kind: kind, len: len, f0: f0, f1: f1, at: total }); total += len; }
+  seg('logo', C.opening.scroll, 0, HD.holdFrame);
+  seg('push', C.handoff.scroll, 0, 0);
+  var prev = 0;
+  S.forEach(function (s) {
+    seg('city', s.scroll.approach * PACE, prev, s.frames.read[0]);
+    seg('city', s.scroll.read * PACE, s.frames.read[0], s.frames.read[1]);
+    prev = s.frames.read[1];
+  });
+  seg('city', C.release.scroll, prev, M.cityLast);
+
+  /* scroll (in screen heights) → state */
+  function stateAt(u) {
+    u = Math.max(0, Math.min(total, u));
+    for (var i = 0; i < segs.length; i++) {
+      var g = segs[i];
+      if (u <= g.at + g.len || i === segs.length - 1) {
+        var t = g.len ? Math.max(0, Math.min(1, (u - g.at) / g.len)) : 1;
+        return { kind: g.kind, t: t, f: g.f0 + (g.f1 - g.f0) * t, u: u };
+      }
+    }
+  }
+
+  /* ---------- helpers --------------------------------------------------- */
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  /* how "on" a billboard is at city frame f (0–1) */
+  function vis(s, f) {
+    var F = s.frames;
+    if (f <= F.in || f >= F.out) return 0;
+    if (f < F.read[0]) return sstep(F.in, F.read[0], f);
+    if (f > F.read[1]) return 1 - sstep(F.read[1], F.out, f);
+    return 1;
+  }
+  /* tracked corners at fractional frame f (linear between keyframes) */
+  function quadAt(s, f) {
+    var keys = s._keys || (s._keys = Object.keys(s.quads).map(Number).sort(function (a, b) { return a - b; }));
+    if (f <= keys[0]) return s.quads[keys[0]];
+    if (f >= keys[keys.length - 1]) return s.quads[keys[keys.length - 1]];
+    for (var i = 0; i < keys.length - 1; i++) if (f <= keys[i + 1]) {
+      var a = s.quads[keys[i]], b = s.quads[keys[i + 1]], t = (f - keys[i]) / (keys[i + 1] - keys[i]);
+      return a.map(function (p, j) { return [lerp(p[0], b[j][0], t), lerp(p[1], b[j][1], t)]; });
+    }
+  }
+
+  /* ---------- camera layouts: source px → screen px (scale s, offset x,y)
+     A layout maps a source anchor point (ax,ay) to a screen point (sx,sy). */
+  function L(s, ax, ay, sx, sy) { return { s: s, x: sx - ax * s, y: sy - ay * s }; }
+  function mix(a, b, t) { return { s: lerp(a.s, b.s, t), x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) }; }
+  function cover(ax, ay) { var s = Math.max(W / SW, H / SH); var l = L(s, ax, ay, W / 2, H / 2); return fitIn(l); }
+  function fitIn(l) { // keep a cover layout from showing past the film's edges
+    l.x = clamp(l.x, W - SW * l.s, 0); l.y = clamp(l.y, H - SH * l.s, 0); return l;
+  }
+  var copyBottom = 0, phoneStageH = 0;
+  function logoLayout(f) {
+    var t = sstep(6, HD.holdFrame - 8, f);
+    if (!phone) {
+      var s0 = H * 0.86 / SH;
+      var A = L(s0, 1402, 495, W * 0.70, H * 0.54);
+      var B = cover(HD.origin[0], HD.origin[1]);
+      return mix(A, B, ease(t));
+    }
+    var emb = Math.min(H * 0.46, H - 24 - copyBottom - 14);
+    var sp = Math.max(emb, H * 0.3) / 931;
+    var A2 = L(sp, 1402, 960, W / 2, H - 24);
+    var sEnd = Math.max(W / 720, H * 0.62 / SH);
+    var B2 = L(sEnd, HD.origin[0], HD.origin[1], W / 2, H / 2);
+    return mix(A2, B2, ease(t));
+  }
+  /* city camera. Desktop: full-bleed cover. Phone: full-bleed for the reveal,
+     then the picture rises into the upper stage and pans gently toward the
+     active billboard; the caption sits in the black band below it. */
+  function cityLayout(f, push) {
+    if (!phone) return cover(SW / 2, SH / 2);
+    var full = cover(SW / 2, SH / 2);
+    var k = sstep(2, 9, f) * (push == null ? 1 : 0);
+    if (k <= 0) return full;
+    var sh = phoneStageH, s = sh / SH;
+    var fx = SW / 2, wsum = 0, acc = 0;
+    S.forEach(function (sv) {
+      var v = vis(sv, f); if (v <= 0) return;
+      var q = quadAt(sv, f), cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4;
+      acc += cx * v; wsum += v;
+    });
+    if (wsum > 0) fx = lerp(SW / 2, acc / wsum, Math.min(1, wsum));
+    var half = W / 2 / s; fx = clamp(fx, half, SW - half);
+    var up = { s: s, x: W / 2 - fx * s, y: 0 };
+    return mix(full, up, ease(k));
+  }
+
+  /* ---------- drawing ---------------------------------------------------- */
+  function drawSeq(seq, f, lay, alpha) {
+    var pr = seq.pair(f); if (!pr) return false;
+    var A = seq.imgs[pr.a].im, w = SW * lay.s, h = SH * lay.s;
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    ctx.drawImage(A, lay.x, lay.y, w, h);
+    if (pr.t > 0.02 && pr.b !== pr.a) { ctx.globalAlpha = (alpha == null ? 1 : alpha) * pr.t; ctx.drawImage(seq.imgs[pr.b].im, lay.x, lay.y, w, h); }
+    ctx.globalAlpha = 1; return true;
+  }
+  function feather(lay, clipH) { // soften film edges that end inside the viewport
+    var w = SW * lay.s, h = SH * lay.s, fw = Math.min(w * 0.12, 160), g;
+    var bottom = clipH || H;
+    if (lay.x > 0.5) { g = ctx.createLinearGradient(lay.x, 0, lay.x + fw, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(lay.x - 1, 0, fw + 1, bottom); }
+    if (lay.x + w < W - 0.5) { g = ctx.createLinearGradient(lay.x + w, 0, lay.x + w - fw, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(lay.x + w - fw, 0, fw + 1, bottom); }
+    var fh = Math.min(h * 0.12, 120);
+    if (lay.y > 0.5) { g = ctx.createLinearGradient(0, lay.y, 0, lay.y + fh); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, lay.y - 1, W, fh + 1); }
+    if (lay.y + h < bottom - 0.5) { g = ctx.createLinearGradient(0, lay.y + h, 0, lay.y + h - fh); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, lay.y + h - fh, W, fh + 1); }
+  }
+
+  /* ---------- billboards (DOM, editable text, CSS perspective) ---------- */
+  var BASE = 640; // sign element width before projection
+  var X = C.signs || {};
+  var signs = S.map(function (s) {
+    var x = X[s.id] || {};
+    var q = s.quads[Object.keys(s.quads)[0]];
+    var aspect = (dist(q[0], q[3]) + dist(q[1], q[2])) / (dist(q[0], q[1]) + dist(q[3], q[2]));
+    var w = BASE, h = Math.round(BASE * aspect);
+    var media = !!(x.video || x.images);
+    var el = document.createElement('div');
+    el.className = 'sign sign-' + (media ? 'panel' : s.surface) + (media ? ' has-media' : '');
+    el.setAttribute('role', 'button'); el.setAttribute('tabindex', '-1');
+    el.setAttribute('aria-label', 'Open ' + s.title);
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    var title = s.title.toUpperCase();
+    var ts = media ? Math.min(h * 0.13, w * 0.5 / (title.length * 0.66))
+                   : Math.min(h * (s.descOnSign ? 0.36 : 0.5), w * 0.86 / (title.length * 0.66));
+    var inner = (!media && s.surface === 'existing') ? '<i class="sign-bg"></i>' : '';
+    if (x.video) inner += '<video class="sign-v" muted loop playsinline preload="none"' + (x.video.poster ? ' poster="' + x.video.poster + '"' : '') + ' autoplay disablepictureinpicture' + '></video>';
+    if (x.images) inner += '<div class="sign-ss">' + x.images.map(function (u, i) { return '<img src="' + u + '" alt="" loading="lazy"' + (i ? '' : ' class="on"') + '>'; }).join('') + '</div>';
+    if (media) inner += '<i class="sign-shade"></i><i class="sign-edge"></i>';
+    inner += '<div class="sign-in" style="padding:0 ' + Math.round(w * 0.07) + 'px">' +
+      '<span class="sign-n" style="font-size:' + Math.round(Math.max(ts * 0.3, 16)) + 'px">' + s.n + '</span>' +
+      '<b class="sign-t" style="font-size:' + Math.round(ts) + 'px">' + esc(title) + '</b>' +
+      (s.descOnSign && !media ? '<span class="sign-d" style="font-size:' + Math.round(ts * 0.36) + 'px">' + esc(s.desc) + '</span>' : '') +
+      '</div><span class="sign-go" style="font-size:' + Math.round(Math.max(h * 0.04, 14)) + 'px">OPEN &#8599;</span>';
+    el.innerHTML = inner;
+    signsEl.appendChild(el);
+    var g = { s: s, x: x, el: el, w: w, h: h, hw0: h / w, bg: el.querySelector('.sign-bg'), z: 0, on: false, hot: false, vid: el.querySelector('video'), ss: el.querySelectorAll('.sign-ss img'), si: 0, st: 0 };
+    el.addEventListener('click', function () { openSign(g); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSign(g); } });
+    return g;
+  });
+
+  /* ---------- pop-up ----------------------------------------------------- */
+  var modal = document.createElement('div');
+  modal.className = 'cine-modal'; modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-hidden', 'true');
+  modal.innerHTML = '<div class="cm-bg"></div><div class="cm-card"><button class="cm-x" type="button" aria-label="Close">&times;</button>' +
+    '<div class="cm-media"></div><div class="cm-body"><span class="cm-n"></span><h3 class="cm-t"></h3><p class="cm-d"></p><ul class="cm-l"></ul><div class="cm-cta"></div></div></div>';
+  document.body.appendChild(modal);
+  var mCard = modal.querySelector('.cm-card'), mMedia = modal.querySelector('.cm-media'), lastFocus = null;
+  function openSign(g) {
+    var s = g.s, x = g.x;
+    lastFocus = document.activeElement;
+    modal.querySelector('.cm-n').textContent = s.n + ' / 0' + S.length + (x.kicker ? '  ·  ' + x.kicker.toUpperCase() : '');
+    modal.querySelector('.cm-t').textContent = s.title;
+    modal.querySelector('.cm-d').textContent = x.body || s.desc;
+    var ul = modal.querySelector('.cm-l'); ul.innerHTML = (x.bullets || []).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('');
+    ul.style.display = x.bullets && x.bullets.length ? '' : 'none';
+    modal.querySelector('.cm-cta').innerHTML = (x.cta || []).map(function (c, i) {
+      var ext = c.href.charAt(0) !== '#';
+      return '<a class="btn ' + (i ? 'ghost' : 'solid') + '" href="' + esc(c.href) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><span>' + esc(c.label) + '</span></a>';
+    }).join('');
+    mMedia.innerHTML = '';
+    if (x.video) {
+      var v = document.createElement('video');
+      v.src = x.video.src; v.controls = true; v.preload = 'auto'; v.playsInline = true; v.loop = true; if (x.video.poster) v.poster = x.video.poster;
+      mMedia.appendChild(v); var pp = v.play(); if (pp && pp.catch) pp.catch(function () {});
+    } else if (x.images) {
+      var im = document.createElement('img'); im.src = x.images[0]; im.alt = s.title; mMedia.appendChild(im);
+    }
+    mCard.classList.toggle('no-media', !mMedia.firstChild);
+    modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('cm-open');
+    modal.querySelector('.cm-x').focus();
+  }
+  function closeSign() {
+    if (!modal.classList.contains('open')) return;
+    modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('cm-open');
+    var v = mMedia.querySelector('video'); if (v) v.pause();
+    setTimeout(function () { mMedia.innerHTML = ''; }, 400);
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+  modal.addEventListener('click', function (e) {
+    if (e.target.classList.contains('cm-bg') || e.target.closest('.cm-x')) closeSign();
+    else if (e.target.closest('.cm-cta a')) closeSign();
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeSign();
+    else if (e.key === 'Tab' && modal.classList.contains('open')) {
+      var f = modal.querySelectorAll('button, a[href], video[controls]'); if (!f.length) return;
+      var a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
+
+
+  /* "fly into the sign": while a sign is being read it grows from its spot on
+     the building to a big, flat, screen-facing panel the shape of its video. */
+  function zoomOf(sv, f) {
+    var F = sv.frames, r0 = F.read[0], r1 = F.read[1], d = r1 - r0;
+    return sstep(F.in + 0.4 * (r0 - F.in), r0 + 0.1 * d, f) * (1 - sstep(r1 - 0.1 * d, r1 + 0.5 * (F.out - r1), f));
+  }
+  function targetRect(g) {
+    var x = g.x, top, bot, asp, tw;
+    if (!phone) { top = 84; bot = H - 120; asp = x.aspect || 16 / 9; tw = Math.min(W * 0.8, (bot - top) * asp); }
+    else { top = 78; bot = phoneStageH - 6; asp = x.phoneAspect || 1; tw = Math.min(W * 0.94, (bot - top) * asp); }
+    var th = tw / asp, cx = W / 2, cy = (top + bot) / 2;
+    return { q: [[cx - tw / 2, cy - th / 2], [cx + tw / 2, cy - th / 2], [cx + tw / 2, cy + th / 2], [cx - tw / 2, cy + th / 2]], hw: th / tw };
+  }
+  function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+
+  /* homography: rect (0,0,w,h) → quad, as a CSS matrix3d */
+  function solve(A, b) {
+    var n = b.length, i, j, k;
+    for (i = 0; i < n; i++) {
+      var mx = i; for (k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[mx][i])) mx = k;
+      var t = A[i]; A[i] = A[mx]; A[mx] = t; t = b[i]; b[i] = b[mx]; b[mx] = t;
+      for (k = i + 1; k < n; k++) { var c = A[k][i] / A[i][i]; for (j = i; j < n; j++) A[k][j] -= c * A[i][j]; b[k] -= c * b[i]; }
+    }
+    var x = new Array(n);
+    for (i = n - 1; i >= 0; i--) { var sum = b[i]; for (j = i + 1; j < n; j++) sum -= A[i][j] * x[j]; x[i] = sum / A[i][i]; }
+    return x;
+  }
+  function matrix3d(w, h, q) {
+    var src = [[0, 0], [w, 0], [w, h], [0, h]], A = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var x = src[i][0], y = src[i][1], X = q[i][0], Y = q[i][1];
+      A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X);
+      A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(Y);
+    }
+    var hm = solve(A, b);
+    return 'matrix3d(' + [hm[0], hm[3], 0, hm[6], hm[1], hm[4], 0, hm[7], 0, 0, 1, 0, hm[2], hm[5], 0, 1].map(function (v) { return +v.toFixed(8); }).join(',') + ')';
+  }
+
+
+  /* ---------- chapter dock: jump straight to any sign ------------------- */
+  var dock = document.createElement('nav');
+  dock.className = 'cine-dock'; dock.setAttribute('aria-label', 'Jump to a billboard');
+  dock.innerHTML = S.map(function (sv, i) { return '<button type="button" data-i="' + i + '" aria-label="Go to ' + esc(sv.title) + '"><b>' + sv.n + '</b><span>' + esc(sv.title) + '</span></button>'; }).join('');
+  stage.appendChild(dock);
+  var dockBtns = dock.querySelectorAll('button');
+  dock.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var rs = segs[3 + 2 * (+b.dataset.i)], uu = rs.at + rs.len * 0.3;
+    window.scrollTo({ top: secTop + uu * vh, behavior: 'auto' });
+  });
+
+  /* ---------- caption ---------------------------------------------------- */
+  var capN = capEl.querySelector('.cc-n'), capT = capEl.querySelector('.cc-t'), capD = capEl.querySelector('.cc-d'), capCur = null;
+
+  /* ---------- render ----------------------------------------------------- */
+  var vh = 1, secTop = 0, rendering = false, lastKey = '';
+  function measure() {
+    phone = isPhone();
+    W = stage.clientWidth; H = stage.clientHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    vh = H;
+    sec.style.height = Math.round((total + 1) * vh) + 'px';
+    secTop = sec.getBoundingClientRect().top + scrollY;
+    copy.style.transform = ''; // measure the headline block untransformed
+    var r = copy.getBoundingClientRect(), st = stage.getBoundingClientRect();
+    copyBottom = phone ? r.bottom - st.top : 0;
+    phoneStageH = Math.round(Math.min(H * 0.64, W * 1.3));
+    sec.style.setProperty('--stage-h', phoneStageH + 'px');
+    lastKey = ''; uS = null; render();
+  }
+  var SMOOTH = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), uS = null, tS = 0;
+  function curU() {
+    var t = (scrollY - secTop) / vh;
+    if (!SMOOTH || uS === null) { uS = t; tS = performance.now(); return t; }
+    var now = performance.now(), dt = Math.min(34, Math.max(1, now - tS)), d = t - uS; tS = now;
+    if (Math.abs(d) > 2.5 || Math.abs(d) < 0.0006) uS = t;      // big jumps (menu links, dock) snap; tiny gaps settle
+    else { uS += d * (1 - Math.exp(-dt / 70)); queueRender(); }  // ~70 ms glide, keeps running until it catches up
+    return uS;
+  }
+  function queueRender() { if (!rendering) { rendering = true; requestAnimationFrame(function () { rendering = false; render(); }); } }
+  function onScroll() { queueRender(); }
+
+  function render() {
+    if (sec.classList.contains('is-static')) return;
+    var u = curU();
+    if (u > total + 1.2 || u < -1.2) return; // off screen
+    var st = stateAt(u);
+    var key = st.kind + ':' + st.f.toFixed(3) + ':' + st.t.toFixed(4) + ':' + W + 'x' + H;
+    if (key === lastKey) return; lastKey = key;
+    if (st.kind !== 'logo' || st.f > 60) manage(st.kind === 'city' ? st.f : 0);   // city frames stream in only once the emblem is nearly done
+
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+
+    var cityF = 0, logoAlpha = 1, cityVis = 0, push = null;
+    /* copy recedes during the first part of the opening */
+    var copyT = st.kind === 'logo' ? sstep(0.04, C.opening.copyOutBy, st.t) : 1;
+    copy.style.opacity = (1 - copyT).toFixed(3);
+    copy.style.transform = 'translate3d(0,' + (-copyT * 46).toFixed(1) + 'px,0)';
+    copy.style.filter = (!phone && copyT > 0.01) ? 'blur(' + (copyT * 6).toFixed(1) + 'px)' : '';
+    if (copyT > 0.9) copy.setAttribute('inert', ''); else copy.removeAttribute('inert');
+    copy.style.visibility = copyT >= 1 ? 'hidden' : '';
+
+    if (st.kind === 'logo') {
+      var f = st.f, lay = logoLayout(f);
+      cityVis = sstep(HD.revealFrom, HD.holdFrame, f);
+      if (cityVis > 0 && f >= M.keyedFrom) {
+        // the skyline's first frame, seen through the dark opening (same camera as the emblem)
+        drawSeq(city, 0, phone ? lay : cityLayout(0, 1), cityVis);
+        if (!drawSeq(keyed, f, lay)) drawSeq(logo, f, lay);
+      } else drawSeq(logo, f, lay);
+      feather(lay);
+    } else if (st.kind === 'push') {
+      push = ease(st.t);
+      var lay0 = logoLayout(HD.holdFrame), cl = phone ? mix(lay0, cityLayout(0, 1), push) : cityLayout(0, 1);
+      // camera eases forward into the city while the gold edges sweep past the lens
+      var cz = lerp(1.05, 1, push), cx = W / 2, cy = H / 2;
+      var cz2 = { s: cl.s * cz, x: cx - (cx - cl.x) * cz, y: cy - (cy - cl.y) * cz };
+      drawSeq(city, 0, cz2); if (phone) feather(cz2);
+      var k = lerp(1, C.handoff.pushScale, Math.pow(push, 1.6));
+      var ox = lay0.x + HD.origin[0] * lay0.s, oy = lay0.y + HD.origin[1] * lay0.s;
+      var kl = { s: lay0.s * k, x: ox - (ox - lay0.x) * k, y: oy - (oy - lay0.y) * k };
+      logoAlpha = 1 - sstep(0.45, 1, push);
+      if (logoAlpha > 0) drawSeq(keyed, HD.holdFrame, kl, logoAlpha) || drawSeq(logo, HD.holdFrame, kl, logoAlpha);
+    } else {
+      cityF = st.f;
+      var lc = cityLayout(cityF);
+      drawSeq(city, cityF, lc);
+      if (phone) feather(lc, H);
+      var fade = sstep(C.release.fadeFrom, M.cityLast, cityF) * 0.55;
+      if (fade > 0) { ctx.globalAlpha = fade; ctx.fillStyle = '#08080A'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+    }
+
+    /* billboards + caption, all derived from the same city frame */
+    var best = null, bestV = 0, bestZ = 0, layC = st.kind === 'city' ? cityLayout(cityF) : null;
+    signs.forEach(function (g) {
+      var v = layC ? vis(g.s, cityF) : 0;
+      if (v <= 0.001) { if (g.on) { g.el.style.opacity = 0; g.el.style.visibility = 'hidden'; g.on = false; g.hot = false; g.el.classList.remove('on-hot'); g.el.tabIndex = -1; if (g.vid) g.vid.pause(); } return; }
+      var q = quadAt(g.s, cityF).map(function (p) { return [layC.x + p[0] * layC.s, layC.y + p[1] * layC.s]; });
+      var z = zoomOf(g.s, cityF), hh = g.hw0 * g.w;
+      if (z > 0.001) {
+        var T = targetRect(g);
+        q = q.map(function (p, i) { return [lerp(p[0], T.q[i][0], z), lerp(p[1], T.q[i][1], z)]; });
+        hh = lerp(g.hw0, T.hw, z) * g.w;
+      }
+      g.z = z;
+      if (Math.abs(hh - g.h) > 0.5) { g.h = hh; g.el.style.height = hh.toFixed(1) + 'px'; }
+      if (g.bg) g.bg.style.opacity = Math.min(1, z * 1.6).toFixed(3);
+      g.el.style.transform = matrix3d(g.w, g.h, q);
+      g.el.style.opacity = v.toFixed(3);
+      g.el.style.visibility = 'visible'; g.on = true;
+      var hot = v > 0.6;
+      if (hot !== g.hot) { g.hot = hot; g.el.classList.toggle('on-hot', hot); g.el.tabIndex = hot ? 0 : -1; }
+      if (g.vid) {
+        if (v > 0.15) {
+          if (!g.vid.getAttribute('src')) { g.vid.src = (phone && g.x.video.loopM) || g.x.video.loop || g.x.video.src; g.vid.addEventListener('loadedmetadata', function () { try { g.vid.currentTime = g.x.video.start || 0; } catch (e) {} }, { once: true }); }
+          if (g.vid.paused) { var pr = g.vid.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        } else if (!g.vid.paused) g.vid.pause();
+      }
+      if (g.ss.length && v > 0.15) { var now = performance.now(); if (now - g.st > 2400) { g.st = now; g.ss[g.si].classList.remove('on'); g.si = (g.si + 1) % g.ss.length; g.ss[g.si].classList.add('on'); } }
+      if (v > bestV) { bestV = v; best = g.s; bestZ = g.z; }
+    });
+    var bx = best && X[best.id], showCap = best && (phone || !best.descOnSign || (bx && (bx.video || bx.images)));
+    if (best && best !== capCur) { capN.textContent = best.n + ' / 0' + S.length; capT.textContent = best.title; capD.textContent = best.desc; capCur = best; }
+    capEl.style.opacity = showCap ? (bestV * (phone ? 1 : 1 - bestZ)).toFixed(3) : 0;
+    capEl.style.visibility = showCap && bestV > 0.01 ? 'visible' : 'hidden';
+
+    dock.classList.toggle('on', u > 0.4 && u < total - 0.4);
+    for (var di = 0; di < dockBtns.length; di++) dockBtns[di].classList.toggle('cur', !!best && S[di] === best);
+    /* skip link only while inside the sequence */
+    if (skip) skip.classList.toggle('on', u > 0.15 && u < total - 0.2);
+    sec.style.setProperty('--cine-u', (u / total).toFixed(4));
+  }
+
+  /* ---------- go --------------------------------------------------------- */
+  sec.classList.add('is-live');
+  measure();
+  loadAll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  var rt; window.addEventListener('resize', function () {
+    var p = isPhone();
+    clearTimeout(rt); rt = setTimeout(function () {
+      // phones resize when the URL bar shows/hides: only re-measure when width changes or the layout class flips
+      if (p !== phone || Math.abs(stage.clientWidth - W) > 1 || (!p && Math.abs(stage.clientHeight - H) > 1)) measure();
+      else queueRender();
+    }, 120);
+  });
+  window.addEventListener('load', function () { secTop = sec.getBoundingClientRect().top + scrollY; queueRender(); });
+  /* expose for testing/tuning in the console */
+  window.__cine = { city: city, stateAt: stateAt, total: function () { return total; }, segs: segs, vh: function () { return vh; }, top: function () { return secTop; }, render: function () { lastKey = ''; render(); } };
+})();

@@ -2165,8 +2165,11 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   var seen=false; try{ seen=sessionStorage.getItem("ccEntered")==="1"; }catch(e){}
   if(!on||(seen&&!/[?&]gate=again\b/.test(location.search))) return;
   g.classList.add("show"); document.documentElement.style.overflow="hidden";
+  var au=document.getElementById("ccAudio"); function hold(){ au.pause(); try{ au.currentTime=10; }catch(e){} }
+  hold(); au.addEventListener("play",function h(){ if(document.getElementById("ccGate")&&!g.classList.contains("out")) hold(); else au.removeEventListener("play",h); });
   function soundOn(){ return b.getAttribute("aria-pressed")==="true"; }
   function enter(withSound){
+    g.classList.add("out");
     if(withSound!==soundOn()) b.click();                /* the sound button keeps its own state in sync */
     if(!withSound) document.getElementById("ccAudio").pause();
     else if(withSound){ var a=document.getElementById("ccAudio"); if(a.paused){ try{ if(a.currentTime<10) a.currentTime=10; }catch(e){} a.play().catch(function(){}); } }

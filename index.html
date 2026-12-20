@@ -2056,5 +2056,41 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 <script src="assets/cine/cine.js"></script>
 <script src="assets/cine/intro.js" defer></script>
 <script src="assets/fx/fx.js" defer></script>
+<!-- ambient sound: starts on the visitor's first tap/click/key, with a mute button -->
+<button id="ccSound" type="button" aria-label="Sound on" aria-pressed="true" style="position:fixed;left:16px;bottom:16px;z-index:9999;width:42px;height:42px;border-radius:50%;border:1px solid rgba(233,188,83,.55);background:rgba(8,8,10,.62);color:#E9BC53;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0">
+  <svg id="ccSoundOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  <svg id="ccSoundOff" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
+<audio id="ccAudio" src="assets/audio/ambient.m4a" loop preload="auto" playsinline></audio>
+<script>
+(function(){
+  var a=document.getElementById("ccAudio"), b=document.getElementById("ccSound");
+  var on=document.getElementById("ccSoundOn"), off=document.getElementById("ccSoundOff");
+  var MAX=0.5, muted=false, started=false, fade=null;
+  try{ muted = localStorage.getItem("ccMuted")==="1"; }catch(e){}
+  function ui(){ on.style.display=muted?"none":""; off.style.display=muted?"":"none"; b.setAttribute("aria-pressed",muted?"false":"true"); b.setAttribute("aria-label",muted?"Sound off":"Sound on"); }
+  function ramp(to,ms){ clearInterval(fade); var from=a.volume, t0=Date.now(); fade=setInterval(function(){ var k=Math.min(1,(Date.now()-t0)/ms); a.volume=from+(to-from)*k; if(k>=1){clearInterval(fade); if(to===0) a.pause();} },50); }
+  function start(){
+    if(started||muted) return;
+    a.volume=0;
+    var p=a.play();
+    if(p&&p.then){ p.then(function(){ started=true; unbind(); ramp(MAX,3000); }).catch(function(){}); }
+    else{ started=true; unbind(); ramp(MAX,3000); }
+  }
+  var evs=["pointerup","click","touchend","keydown"];
+  function unbind(){ evs.forEach(function(e){ document.removeEventListener(e,start,true); }); }
+  evs.forEach(function(e){ document.addEventListener(e,start,true); });
+  b.addEventListener("click",function(ev){
+    ev.stopPropagation(); muted=!muted;
+    try{ localStorage.setItem("ccMuted",muted?"1":"0"); }catch(e){}
+    ui();
+    if(muted){ ramp(0,400); }
+    else { started=true; unbind(); a.volume=0; a.play().catch(function(){}); ramp(MAX,1500); }
+  });
+  document.addEventListener("visibilitychange",function(){ if(document.hidden){ a.pause(); } else if(started&&!muted){ a.play().catch(function(){}); } });
+  ui();
+  if(!muted) start(); /* works at once if the browser already allows sound */
+})();
+</script>
 </body>
 </html>

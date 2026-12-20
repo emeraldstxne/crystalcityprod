@@ -2083,7 +2083,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
 <script src="assets/cine/config.js"></script>
 <a class="cc-qbar" href="#quote" aria-label="Get a quote">Get a quote</a>
-<script src="assets/cine/cine.js"></script>
+<script src="assets/cine/cine.js?v=3"></script>
 <script src="assets/cine/intro.js" defer></script>
 <script src="assets/fx/fx.js" defer></script>
 <!-- ambient sound: starts on the visitor's first tap/click/key, with a mute button -->
@@ -2096,7 +2096,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 (function(){
   var a=document.getElementById("ccAudio"), b=document.getElementById("ccSound");
   var on=document.getElementById("ccSoundOn"), off=document.getElementById("ccSoundOff");
-  var MAX=0.5, OFF=8, muted=false, started=false, fade=null;
+  var MAX=0.5, OFF=10, muted=false, started=false, fade=null;
   function seek(){ try{ if(a.currentTime<OFF) a.currentTime=OFF; }catch(e){} }
   a.addEventListener("loadedmetadata",seek);
   a.addEventListener("ended",function(){ a.currentTime=OFF; a.play().catch(function(){}); });
@@ -2110,7 +2110,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     if(p&&p.then){ p.then(function(){ started=true; unbind(); ramp(MAX,3000); }).catch(function(){}); }
     else{ started=true; unbind(); ramp(MAX,3000); }
   }
-  var evs=["pointerup","click","touchend","keydown"];
+  var evs=["pointerdown","mousedown","pointerup","click","touchstart","touchend","keydown","scroll","wheel"];
   function unbind(){ evs.forEach(function(e){ document.removeEventListener(e,start,true); }); }
   evs.forEach(function(e){ document.addEventListener(e,start,true); });
   b.addEventListener("click",function(ev){

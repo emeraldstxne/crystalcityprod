@@ -2125,7 +2125,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   if(!muted) start(); /* works at once if the browser already allows sound */
 })();
 </script>
-<!-- entry screen: one tap unlocks sound (browsers block sound until a tap). Preview: add ?gate to the URL -->
+<!-- entry screen: one tap unlocks sound (browsers block sound until a tap). Shown once per visit; ?gate=again shows it again -->
 <style>
 #ccGate{position:fixed;inset:0;z-index:10000;display:none;place-items:center;text-align:center;padding:24px;
   background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(233,188,83,.13),transparent 70%),#08080A;
@@ -2161,7 +2161,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 <script>
 (function(){
   var g=document.getElementById("ccGate"), b=document.getElementById("ccSound");
-  var on=/[?&]gate\b/.test(location.search);            /* preview only, until approved */
+  var on=!/[?&]nogate\b/.test(location.search);       /* on for everyone; ?nogate skips it */
   var seen=false; try{ seen=sessionStorage.getItem("ccEntered")==="1"; }catch(e){}
   if(!on||(seen&&!/[?&]gate=again\b/.test(location.search))) return;
   g.classList.add("show"); document.documentElement.style.overflow="hidden";

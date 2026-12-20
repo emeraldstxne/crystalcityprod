@@ -306,6 +306,20 @@ body.menu-open .mobile-menu{clip-path:inset(0 0 0 0); pointer-events:auto}
 .r-type{margin-top:6px; font-size:13.5px; color:var(--mute)}
 .r-stat{padding-top:clamp(18px,2vw,28px); font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold)}
 .r-stat b{display:block; font-family:var(--display); font-weight:300; font-size:clamp(26px,2.4vw,36px); letter-spacing:0; line-height:1.1; color:var(--gold); margin-bottom:4px}
+.sites{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(14px,1.6vw,26px)}
+.s-card{display:flex; flex-direction:column; min-width:0; color:inherit; text-decoration:none; border:1px solid var(--ink-line); padding:clamp(10px,1vw,14px) clamp(10px,1vw,14px) clamp(18px,1.6vw,24px); transition:border-color .5s var(--ease), background .5s var(--ease), transform .5s var(--ease)}
+.s-card:hover{border-color:rgba(233,188,83,.55); background:linear-gradient(170deg,rgba(233,188,83,.08),transparent 60%); transform:translateY(-4px)}
+.s-shot{position:relative; display:block; width:100%; aspect-ratio:16/10; overflow:hidden; background:#000; border:1px solid var(--ink-line)}
+.s-shot img{display:block; width:100%; height:100%; object-fit:cover; transition:transform 1.2s var(--ease)}
+.s-card:hover .s-shot img{transform:scale(1.04)}
+.s-tag{position:absolute; left:10px; top:10px; font-size:9.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--paper); background:rgba(0,0,0,.6); border:1px solid rgba(255,255,255,.18); padding:6px 8px}
+.s-name{margin-top:clamp(16px,1.6vw,22px); font-family:var(--display); font-size:clamp(15px,1.3vw,20px); font-weight:300; letter-spacing:.04em; text-transform:uppercase}
+.s-type{margin-top:6px; font-size:13.5px; color:var(--mute)}
+.s-go{margin-top:auto; padding-top:clamp(16px,1.8vw,24px); font-size:10.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold)}
+@media (max-width:900px){
+  .sites{display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; margin-inline:calc(var(--gutter, 20px) * -1); padding:0 var(--gutter, 20px) 14px; scrollbar-width:thin; scroll-padding-inline:var(--gutter, 20px)}
+  .s-card{flex:0 0 min(80vw,340px); scroll-snap-align:start}
+}
 
 .w-frame{
   position:relative; width:100%; aspect-ratio:var(--r,16/9); background:#000;
@@ -1027,6 +1041,39 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
         <span class="r-handle">@frisco_masjid</span>
         <span class="r-type">(Religious Institution)</span>
         <span class="r-stat"><b>11.8K</b>Followers &middot; Instagram</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WEBSITES ===================== -->
+<section class="sec" id="websites" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div>
+        <span class="eyebrow">Websites</span>
+        <h2>We build sites, too.</h2>
+      </div>
+      <p class="lede">Cinematic websites with the same eye we bring to film. Open one and scroll.</p>
+    </div>
+    <div class="sites rv">
+      <a class="s-card" href="https://claude.ai/artifact/KuSFfwN8DjpxwUxrgnDHaW" target="_blank" rel="noopener">
+        <span class="s-shot"><img src="assets/websites/avoca.webp" width="1200" height="750" alt="Avoca Coffee Roasters website home page" loading="lazy" decoding="async"><span class="s-tag">Concept site</span></span>
+        <span class="s-name">Avoca Coffee Roasters</span>
+        <span class="s-type">Coffee roaster &middot; Fort Worth, TX</span>
+        <span class="s-go">Visit the site &rarr;</span>
+      </a>
+      <a class="s-card" href="https://claude.ai/artifact/H8cNz85iVpcM414vSmcyMk" target="_blank" rel="noopener">
+        <span class="s-shot"><img src="assets/websites/urbvn.webp" width="1200" height="750" alt="URBVN Architects NYC globe emblem" loading="lazy" decoding="async"><span class="s-tag">Concept site</span></span>
+        <span class="s-name">URBVN Architects NYC</span>
+        <span class="s-type">Music collective &middot; New York</span>
+        <span class="s-go">Visit the site &rarr;</span>
+      </a>
+      <a class="s-card" href="https://claude.ai/artifact/KStYi4Nj2gpao54KGi4zaN" target="_blank" rel="noopener">
+        <span class="s-shot"><img src="assets/websites/lacrimosa.webp" width="1200" height="750" alt="Gallery wall from the Lacrimosa Museum of Art website" loading="lazy" decoding="async"><span class="s-tag">Concept site</span></span>
+        <span class="s-name">Lacrimosa Museum of Art</span>
+        <span class="s-type">Art museum &middot; Concept brand</span>
+        <span class="s-go">Visit the site &rarr;</span>
       </a>
     </div>
   </div>

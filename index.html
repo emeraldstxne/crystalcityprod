@@ -2168,6 +2168,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   function soundOn(){ return b.getAttribute("aria-pressed")==="true"; }
   function enter(withSound){
     if(withSound!==soundOn()) b.click();                /* the sound button keeps its own state in sync */
+    if(!withSound) document.getElementById("ccAudio").pause();
     else if(withSound){ var a=document.getElementById("ccAudio"); if(a.paused){ try{ if(a.currentTime<10) a.currentTime=10; }catch(e){} a.play().catch(function(){}); } }
     try{ sessionStorage.setItem("ccEntered","1"); }catch(e){}
     document.documentElement.style.overflow=""; window.scrollTo(0,0);

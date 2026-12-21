@@ -862,6 +862,8 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
 .sec-head{position:relative}
 .w-frame .cnr,.qf .cnr{border-color:var(--champagne)}
 .r-card,.w-frame,.qf,.faq,.faq details,.c-grid,.kind-grid,.kind-grid div,.grp-label,.spec-note,.w-cap{border-color:var(--champagne-line)}
+  /* keep the sound button from covering the phone "Get a quote" bar */
+  @media (max-width:760px){ body:has(.cc-qbar.on) #ccSound{bottom:calc(76px + env(safe-area-inset-bottom)) !important} }
 </style>
 <script type="application/ld+json">
 {
@@ -924,7 +926,7 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
 <header class="nav" id="nav">
   <div class="wrap nav-in">
     <a href="#top" class="brand">
-      <img src="assets/logo-transparent.png" alt="Crystal City Productions">
+      <img src="assets/logo-sm.webp" alt="Crystal City Productions">
       <span class="brand-txt"><b>Crystal City</b><i>Productions</i></span>
     </a>
     <nav class="nav-links">
@@ -1250,7 +1252,7 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
   <div class="wrap">
     <div class="f-top">
       <div>
-        <img class="f-logo" src="assets/logo-transparent.png" alt="Crystal City Productions">
+        <img class="f-logo" src="assets/logo-sm.webp" alt="Crystal City Productions">
         <p class="lede" style="font-size:15px; max-width:36ch">Video production, editing, social media management and targeted ads for businesses, real estate brands, religious institutions, non-profits and creators.</p>
       </div>
       <div class="f-nav">
@@ -2083,7 +2085,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
 <script src="assets/cine/config.js"></script>
 <a class="cc-qbar" href="#quote" aria-label="Get a quote">Get a quote</a>
-<script src="assets/cine/cine.js?v=3"></script>
+<script src="assets/cine/cine.js?v=4"></script>
 <script src="assets/cine/intro.js" defer></script>
 <script src="assets/fx/fx.js" defer></script>
 <!-- ambient sound: starts on the visitor's first tap/click/key, with a mute button -->
@@ -2091,7 +2093,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   <svg id="ccSoundOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
   <svg id="ccSoundOff" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
 </button>
-<audio id="ccAudio" src="assets/audio/ambient.m4a" preload="auto" playsinline></audio>
+<audio id="ccAudio" src="assets/audio/ambient.m4a" preload="none" playsinline></audio>
 <script>
 (function(){
   var a=document.getElementById("ccAudio"), b=document.getElementById("ccSound");
@@ -2103,8 +2105,10 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   try{ muted = localStorage.getItem("ccMuted")==="1"; }catch(e){}
   function ui(){ on.style.display=muted?"none":""; off.style.display=muted?"":"none"; b.setAttribute("aria-pressed",muted?"false":"true"); b.setAttribute("aria-label",muted?"Sound off":"Sound on"); }
   function ramp(to,ms){ clearInterval(fade); var from=a.volume, t0=Date.now(); fade=setInterval(function(){ var k=Math.min(1,(Date.now()-t0)/ms); a.volume=from+(to-from)*k; if(k>=1){clearInterval(fade); if(to===0) a.pause();} },50); }
-  function start(){
+  function start(e){
     if(started||muted) return;
+    var g=document.getElementById("ccGate"); /* entry screen up: wait for "Enter with sound" */
+    if(g&&g.classList.contains("show")&&!g.classList.contains("out")&&!(e&&e.target&&e.target.closest&&e.target.closest(".g-go"))) return;
     a.volume=0; seek();
     var p=a.play();
     if(p&&p.then){ p.then(function(){ started=true; unbind(); ramp(MAX,3000); }).catch(function(){}); }
@@ -2122,7 +2126,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   });
   document.addEventListener("visibilitychange",function(){ if(document.hidden){ a.pause(); } else if(started&&!muted){ a.play().catch(function(){}); } });
   ui();
-  if(!muted) start(); /* works at once if the browser already allows sound */
+  setTimeout(function(){ if(!muted) start(); },0); /* after the entry screen has had its chance to show */
 })();
 </script>
 <!-- entry screen: one tap unlocks sound (browsers block sound until a tap). Shown once per visit; ?gate=again shows it again -->
@@ -2149,7 +2153,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 </style>
 <div id="ccGate" role="dialog" aria-label="Enter Crystal City Productions">
   <div class="g-in">
-    <img src="assets/logo-transparent.png" alt="">
+    <img src="assets/logo-sm.webp" alt="">
     <div class="g-brand">Crystal City Productions</div>
     <h2>Make the first<br>look <em>count</em>.</h2>
     <div class="g-line"></div>
@@ -2165,7 +2169,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   var seen=false; try{ seen=sessionStorage.getItem("ccEntered")==="1"; }catch(e){}
   if(!on||(seen&&!/[?&]gate=again\b/.test(location.search))) return;
   g.classList.add("show"); document.documentElement.style.overflow="hidden";
-  var au=document.getElementById("ccAudio"); function hold(){ au.pause(); try{ au.currentTime=10; }catch(e){} }
+  var au=document.getElementById("ccAudio"); function hold(){ au.pause(); if(au.readyState){ try{ au.currentTime=10; }catch(e){} } }
   hold(); au.addEventListener("play",function h(){ if(document.getElementById("ccGate")&&!g.classList.contains("out")) hold(); else au.removeEventListener("play",h); });
   function soundOn(){ return b.getAttribute("aria-pressed")==="true"; }
   function enter(withSound){
@@ -2174,7 +2178,9 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     if(!withSound) document.getElementById("ccAudio").pause();
     else if(withSound){ var a=document.getElementById("ccAudio"); if(a.paused){ try{ if(a.currentTime<10) a.currentTime=10; }catch(e){} a.play().catch(function(){}); } }
     try{ sessionStorage.setItem("ccEntered","1"); }catch(e){}
-    document.documentElement.style.overflow=""; window.scrollTo(0,0);
+    document.documentElement.style.overflow="";
+    var t=location.hash&&document.getElementById(location.hash.slice(1));
+    if(t) t.scrollIntoView({behavior:"instant",block:"start"}); else window.scrollTo(0,0);
     g.classList.add("out"); setTimeout(function(){ g.remove(); },1000);
   }
   g.querySelector(".g-go").addEventListener("click",function(e){ e.stopPropagation(); enter(true); });

@@ -125,7 +125,7 @@
   keyed.idx = keyed.idx.filter(function (i) { return i >= M.keyedFrom; });
   /* the city film is the original shot plus the two extra scenes; M.parts
      says which frame numbers exist on disk for this device */
-  var city = new Seq('city/d', 0, 1)   /* phones use the full 2560px frames too (the 1600px set looked soft) */;
+  var city = new Seq('city/' + (tier === 'm' ? 'p' : 'd'), 0, 1)   /* phones: 1920px set, far lighter than the 2560px desktop frames */;
   city.idx = [];
   M.parts.forEach(function (p) {
     var st = tier === 'm' ? p.m : p.d;

@@ -12,6 +12,7 @@ addEventListener("pageshow",ccTop);
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.add("js")</script>
+<link rel="preload" as="image" href="assets/logo-sm.webp" type="image/webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/cine/poster-logo.webp" type="image/webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/cine/city/l/000.webp" type="image/webp">
 <title>Crystal City Productions | Video Production Company — DFW, Miami, Chicago, NYC &amp; LA</title>
@@ -43,7 +44,9 @@ addEventListener("pageshow",ccTop);
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- never blocks the page: iPhones and Macs already have Helvetica Neue, Arimo is only a fallback -->
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* ============================================================
    CRYSTAL CITY PRODUCTIONS
@@ -919,9 +922,58 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
   ]
 }
 </script>
-<link rel="stylesheet" href="assets/fx/fx.css">
+<link rel="stylesheet" href="assets/fx/fx.css" media="print" onload="this.media='all'">
 </head>
 <body>
+<!-- entry screen: one tap unlocks sound (browsers block sound until a tap). Shown once per visit; ?gate=again shows it again -->
+<style>
+#ccGate{position:fixed;inset:0;z-index:10000;display:none;place-items:center;text-align:center;padding:24px;
+  background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(233,188,83,.13),transparent 70%),#08080A;
+  transition:opacity .9s ease,visibility .9s}
+#ccGate.show{display:grid}
+#ccGate.out{opacity:0;visibility:hidden}
+#ccGate .g-in{max-width:520px;animation:ccGateUp .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ccGateUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#ccGate img{width:74px;height:auto;margin:0 auto 22px;display:block;filter:drop-shadow(0 0 22px rgba(233,188,83,.35))}
+#ccGate .g-brand{font:400 12px/1 var(--sans);letter-spacing:.5em;text-transform:uppercase;color:var(--gold);margin-bottom:34px;padding-left:.5em}
+#ccGate h2{font:300 clamp(30px,6.4vw,54px)/1.08 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--paper);margin:0 0 18px}
+#ccGate h2 em{font-style:normal;color:var(--gold)}
+#ccGate p{font:300 15px/1.6 var(--sans);color:rgba(243,239,230,.62);margin:0 auto 38px;max-width:360px}
+#ccGate .g-line{width:160px;height:1px;margin:0 auto 34px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+#ccGate .g-go{display:inline-flex;align-items:center;gap:12px;background:var(--gold);color:#08080A;border:0;cursor:pointer;
+  font:500 13px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;padding:18px 30px 18px 32px;box-shadow:0 0 40px rgba(233,188,83,.25);transition:background .3s,box-shadow .3s}
+#ccGate .g-go:hover{background:var(--gold-lit);box-shadow:0 0 60px rgba(233,188,83,.4)}
+#ccGate .g-quiet{display:block;margin:22px auto 0;background:none;border:0;cursor:pointer;color:rgba(243,239,230,.55);
+  font:300 13px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;text-decoration:underline;text-underline-offset:5px}
+#ccGate .g-quiet:hover{color:var(--paper)}
+</style>
+<div id="ccGate" role="dialog" aria-label="Enter Crystal City Productions">
+  <div class="g-in">
+    <img src="assets/logo-sm.webp" alt="">
+    <div class="g-brand">Crystal City Productions</div>
+    <h2>Make the first<br>look <em>count</em>.</h2>
+    <div class="g-line"></div>
+    <p>Best experienced with sound.</p>
+    <button class="g-go" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>Enter with sound</button>
+    <button class="g-quiet" type="button">Enter in silence</button>
+  </div>
+</div>
+<audio id="ccAudio" src="assets/audio/ambient.m4a" preload="none" playsinline></audio>
+<script>
+/* show the entry screen before anything else loads; a tap that lands before the rest of the page is ready is kept */
+(function(){
+  var g=document.getElementById("ccGate"), seen=false;
+  try{ seen=sessionStorage.getItem("ccEntered")==="1"; }catch(e){}
+  if(/[?&]nogate\b/.test(location.search)||(seen&&!/[?&]gate=again\b/.test(location.search))) return;
+  g.classList.add("show"); document.documentElement.style.overflow="hidden";
+  g.addEventListener("click",function(e){
+    if(window.__ccGateReady||window.__ccTap||!e.target.closest) return;
+    var go=e.target.closest(".g-go"), quiet=e.target.closest(".g-quiet"); if(!go&&!quiet) return;
+    window.__ccTap=go?"sound":"quiet"; g.classList.add("out");
+    if(go){ var a=document.getElementById("ccAudio"); a.volume=0; var p=a.play(); if(p&&p.catch) p.catch(function(){}); }
+  });
+})();
+</script>
 
 <!-- ===================== NAV ===================== -->
 <header class="nav" id="nav">
@@ -2023,13 +2075,16 @@ document.getElementById('workGrid').innerHTML = WORK.map(g => `
     <div class="w-frame" style="--r:${v.ratio}">
       <span class="cnr tl"></span><span class="cnr tr"></span><span class="cnr bl"></span><span class="cnr br"></span>
       ${v.src === 'file'
-        ? `<video src="${v.id}" poster="${v.poster}" controls playsinline preload="none" title="${v.title}"></video>`
+        ? `<video src="${v.id}" data-poster="${v.poster}" controls playsinline preload="none" title="${v.title}"></video>`
         : `<iframe src="${embedUrl(v)}"
               title="${v.title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
               scrolling="no" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>`}
     </div>
     <figcaption class="w-cap"><b>${v.title}</b><small>${v.tag}</small>${v.src === 'file' ? '' : `<a class="w-open" href="${openUrl(v)}" target="_blank" rel="noopener">${v.src === 'instagram' ? 'Open on Instagram' : v.src === 'youtube' ? 'Watch on YouTube' : 'Full screen'} &#8599;</a>`}</figcaption>
   </figure>`).join('')).join('');
+/* poster pictures load when the visitor gets near them, so they never compete with the opening */
+(function(){ var vs=document.querySelectorAll('#workGrid video[data-poster]'); if(!('IntersectionObserver' in window)){ vs.forEach(v=>v.poster=v.dataset.poster); return; }
+  var o=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.poster=e.target.dataset.poster; o.unobserve(e.target); } }),{rootMargin:'1500px 0px'}); vs.forEach(v=>o.observe(v)); })();
 
 /* ============================================================
    3) SCROLL REVEAL
@@ -2086,7 +2141,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
 <script src="assets/cine/config.js"></script>
 <a class="cc-qbar" href="#quote" aria-label="Get a quote">Get a quote</a>
-<script src="assets/cine/cine.js?v=5"></script>
+<script src="assets/cine/cine.js?v=6"></script>
 <script src="assets/cine/intro.js" defer></script>
 <script src="assets/fx/fx.js" defer></script>
 <!-- ambient sound: starts on the visitor's first tap/click/key, with a mute button -->
@@ -2094,7 +2149,6 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   <svg id="ccSoundOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
   <svg id="ccSoundOff" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
 </button>
-<audio id="ccAudio" src="assets/audio/ambient.m4a" preload="none" playsinline></audio>
 <script>
 (function(){
   var a=document.getElementById("ccAudio"), b=document.getElementById("ccSound");
@@ -2130,48 +2184,14 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   setTimeout(function(){ if(!muted) start(); },0); /* after the entry screen has had its chance to show */
 })();
 </script>
-<!-- entry screen: one tap unlocks sound (browsers block sound until a tap). Shown once per visit; ?gate=again shows it again -->
-<style>
-#ccGate{position:fixed;inset:0;z-index:10000;display:none;place-items:center;text-align:center;padding:24px;
-  background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(233,188,83,.13),transparent 70%),#08080A;
-  transition:opacity .9s ease,visibility .9s}
-#ccGate.show{display:grid}
-#ccGate.out{opacity:0;visibility:hidden}
-#ccGate .g-in{max-width:520px;animation:ccGateUp 1.4s cubic-bezier(.2,.7,.2,1) both}
-@keyframes ccGateUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-#ccGate img{width:74px;height:auto;margin:0 auto 22px;display:block;filter:drop-shadow(0 0 22px rgba(233,188,83,.35))}
-#ccGate .g-brand{font:400 12px/1 var(--sans);letter-spacing:.5em;text-transform:uppercase;color:var(--gold);margin-bottom:34px;padding-left:.5em}
-#ccGate h2{font:300 clamp(30px,6.4vw,54px)/1.08 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--paper);margin:0 0 18px}
-#ccGate h2 em{font-style:normal;color:var(--gold)}
-#ccGate p{font:300 15px/1.6 var(--sans);color:rgba(243,239,230,.62);margin:0 auto 38px;max-width:360px}
-#ccGate .g-line{width:160px;height:1px;margin:0 auto 34px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-#ccGate .g-go{display:inline-flex;align-items:center;gap:12px;background:var(--gold);color:#08080A;border:0;cursor:pointer;
-  font:500 13px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;padding:18px 30px 18px 32px;box-shadow:0 0 40px rgba(233,188,83,.25);transition:background .3s,box-shadow .3s}
-#ccGate .g-go:hover{background:var(--gold-lit);box-shadow:0 0 60px rgba(233,188,83,.4)}
-#ccGate .g-quiet{display:block;margin:22px auto 0;background:none;border:0;cursor:pointer;color:rgba(243,239,230,.55);
-  font:300 13px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;text-decoration:underline;text-underline-offset:5px}
-#ccGate .g-quiet:hover{color:var(--paper)}
-</style>
-<div id="ccGate" role="dialog" aria-label="Enter Crystal City Productions">
-  <div class="g-in">
-    <img src="assets/logo-sm.webp" alt="">
-    <div class="g-brand">Crystal City Productions</div>
-    <h2>Make the first<br>look <em>count</em>.</h2>
-    <div class="g-line"></div>
-    <p>Best experienced with sound.</p>
-    <button class="g-go" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>Enter with sound</button>
-    <button class="g-quiet" type="button">Enter in silence</button>
-  </div>
-</div>
+<!-- entry screen buttons (its markup is at the top of <body> so it shows at once) -->
 <script>
 (function(){
   var g=document.getElementById("ccGate"), b=document.getElementById("ccSound");
-  var on=!/[?&]nogate\b/.test(location.search);       /* on for everyone; ?nogate skips it */
-  var seen=false; try{ seen=sessionStorage.getItem("ccEntered")==="1"; }catch(e){}
-  if(!on||(seen&&!/[?&]gate=again\b/.test(location.search))) return;
-  g.classList.add("show"); document.documentElement.style.overflow="hidden";
+  if(!g.classList.contains("show")) return;            /* decided by the script at the top of <body> */
   var au=document.getElementById("ccAudio"); function hold(){ au.pause(); if(au.readyState){ try{ au.currentTime=10; }catch(e){} } }
-  hold(); au.addEventListener("play",function h(){ if(document.getElementById("ccGate")&&!g.classList.contains("out")) hold(); else au.removeEventListener("play",h); });
+  if(!window.__ccTap) hold();
+  au.addEventListener("play",function h(){ if(document.getElementById("ccGate")&&!g.classList.contains("out")) hold(); else au.removeEventListener("play",h); });
   function soundOn(){ return b.getAttribute("aria-pressed")==="true"; }
   function enter(withSound){
     g.classList.add("out");
@@ -2186,6 +2206,8 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   }
   g.querySelector(".g-go").addEventListener("click",function(e){ e.stopPropagation(); enter(true); });
   g.querySelector(".g-quiet").addEventListener("click",function(e){ e.stopPropagation(); enter(false); });
+  window.__ccGateReady=true;
+  if(window.__ccTap) enter(window.__ccTap==="sound");
 })();
 </script>
 </body>

@@ -175,7 +175,114 @@
       });
     }
   }
+  /* ---------- PHONES: light on data and on memory -----------------------
+     Every picture is downloaded once as a small compressed file and stays compressed.
+     Only the few frames around the camera (plus a sparse set, so a fast flick or a jump
+     always has something to show) are unpacked at any time. The sharp 1600px frame is
+     fetched for one spot only: where the visitor has stopped scrolling. */
+  var PH = device === 'm' && tier === 'm' && !!window.fetch && !!window.Promise, phoneDone = false, settled = false, settleT = 0, sharp = null, sharpFor = -1, sharpAbort = null;
+  var phCam = { seq: null, p: 0, dir: 1 }, dl = 0, dec = 0, wait = 0, downAt = 0, tries = {};
+  function unpack(blob) {
+    function viaImg() { return new Promise(function (res, rej) {
+      var im = new Image(), u = URL.createObjectURL(blob);
+      im.onload = function () { im._u = u; if (im.decode) im.decode().then(function () { res(im); }, function () { res(im); }); else res(im); };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(); }; im.src = u; }); }
+    if (!window.createImageBitmap) return viaImg();
+    try { return createImageBitmap(blob).catch(viaImg); } catch (e) { return viaImg(); }
+  }
+  function release(im) { if (!im) return; if (im.close) im.close(); else if (im._u) { URL.revokeObjectURL(im._u); im.removeAttribute('src'); } }
+  function phInit(seq, near, every) { seq.blob = {}; seq.busy = {}; seq.near = near; seq.every = every; }
+  function phGet(seq, i) {
+    seq.busy[i] = 'net'; dl++;
+    fetch(seq.url(i)).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+      failures = 0; seq.blob[i] = b; delete seq.busy[i]; dl--; phPump();
+    }).catch(function () {
+      var k = seq.dir + seq.prefix + i; tries[k] = (tries[k] || 0) + 1; failures++; dl--;
+      if (failures === 1) downAt = Date.now();
+      if (failures > 20 && Date.now() - downAt > 20000) { goStatic('frames failed to load'); return; }   // really gone, not just a dead spot
+      wait++; setTimeout(function () { wait--; if (tries[k] < 15) { delete seq.busy[i]; rest.push([seq, i]); } phPump(); }, Math.min(2000, 400 * tries[k]));   // dropped signal: try again
+    });
+  }
+  function phWant(seq, q) {                          // should this frame be unpacked right now?
+    if (q % seq.every === 0 || q === seq.idx.length - 1) return seq !== logo || phCam.seq !== lite || q === 0;
+    var d = (q - phCam.p) * phCam.dir;
+    return seq === phCam.seq && d <= seq.near && d >= -4;
+  }
+  function phDecode() {
+    while (dec < 3) {
+      var best = null, bc = 1e9;
+      [logo, keyed, lite].forEach(function (seq) {
+        for (var q = 0; q < seq.idx.length; q++) {
+          var i = seq.idx[q]; if (seq.ok[i] || seq.busy[i] || !seq.blob[i] || !phWant(seq, q)) continue;
+          var d = (q - phCam.p) * phCam.dir, c = seq !== phCam.seq ? 60 + q : d < 0 ? 12 - d : d + (q % 2 ? 5 : 0);   // what is coming up first
+          if (c < bc) { bc = c; best = [seq, i, q]; }
+        }
+      });
+      if (!best) return;
+      (function (seq, i, q) {
+        seq.busy[i] = 'dec'; dec++;
+        unpack(seq.blob[i]).then(function (im) {
+          dec--; delete seq.busy[i];
+          if (!phWant(seq, q)) { release(im); } else { seq.imgs[i] = { im: im }; seq.ok[i] = true; lastKey = ''; queueRender(); }
+          phDecode();
+        }, function () { dec--; phDecode(); });       // an unreadable frame stays marked busy and is skipped
+      })(best[0], best[1], best[2]);
+    }
+  }
+  function phPump() {
+    if (!started || sec.classList.contains('is-static')) return;
+    phDecode();
+    while (dl + wait < 10) {
+      var j = null, seq = phCam.seq, q, best = 1e9;
+      while (first.length && !j) { var a = first.shift(); if (!a[0].blob[a[1]] && !a[0].busy[a[1]]) j = a; }
+      if (!j && seq) for (q = Math.max(0, phCam.p - 6); q <= Math.min(seq.idx.length - 1, phCam.p + (seq === logo ? 6 : 20)); q++) {   // then what is around the camera
+        var i = seq.idx[q], d = (q - phCam.p) * phCam.dir, c = (d < 0 ? 8 - d * 2 : d) + (q % 2 ? 11 : 0);   // on a weak signal every other frame comes first
+        if (!seq.blob[i] && !seq.busy[i] && c < best) { best = c; j = [seq, i]; }
+      }
+      while (rest.length && !j) { var b = rest.shift(); if (!b[0].blob[b[1]] && !b[0].busy[b[1]]) j = b; }
+      if (!j) { if (!dl && !wait && !phoneDone) { phoneDone = true; posters(); lastKey = ''; queueRender(); } return; }
+      phGet(j[0], j[1]);
+    }
+  }
+  /* called on every drawn frame with where the camera is */
+  function phMove(seq, f) {
+    var q = seq.pos(f), moved = seq !== phCam.seq || q !== phCam.p;
+    if (moved) {
+      if (seq === phCam.seq) phCam.dir = q > phCam.p ? 1 : -1;
+      phCam.seq = seq; phCam.p = q;
+      [logo, keyed, lite].forEach(function (sq) {     // put away frames the camera has left
+        for (var k = 0; k < sq.idx.length; k++) { var i = sq.idx[k]; if (sq.ok[i] && !phWant(sq, k)) { release(sq.imgs[i].im); sq.ok[i] = false; delete sq.imgs[i]; } }
+      });
+      phPump();
+    }
+    if (sharp && (seq !== lite || Math.abs(sharp.f - f) > 1)) { release(sharp.im); sharp = null; sharpFor = -1; }
+    if (sharpAbort && seq.idx[q] !== sharpFor) { sharpAbort.abort(); sharpAbort = null; sharpFor = -1; }
+    settled = false; clearTimeout(settleT); settleT = setTimeout(phSettle, 260);
+  }
+  function phSettle() {
+    settled = true; lastKey = ''; queueRender();
+    if (phCam.seq !== lite) return;
+    var i = lite.idx[phCam.p], n = city.idx[city.pos(i)];
+    if (sharpFor === i || Math.abs(n - i) > 1) return;
+    if (!phoneDone) { settleT = setTimeout(phSettle, 400); return; }   // the light film goes first
+    sharpFor = i; var ac = window.AbortController ? new AbortController() : null; sharpAbort = ac;
+    fetch(M.base + 'city/m/' + pad(n) + '.webp', ac ? { signal: ac.signal } : {}).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(unpack).then(function (im) {
+      if (sharpFor !== i) { release(im); return; }
+      if (sharp) release(sharp.im); sharpAbort = null; sharp = { f: n, im: im, t: performance.now() }; lastKey = ''; queueRender();
+    }).catch(function () { if (sharpFor === i) sharpFor = -1; });
+  }
+  function loadPhone() {
+    logo.idx = logo.idx.filter(function (i) { return i % 2 === 0; }); keyed.idx = keyed.idx.filter(function (i) { return i % 2 === 0; });
+    phInit(logo, 6, 8); phInit(keyed, 9, 1); phInit(lite, 12, 8); phCam.seq = logo;
+    var lo = logo.order(), li = lite.order(), nl = Math.ceil(lo.length / 4), nc = Math.ceil(li.length / 8);
+    function add(list, seq, ids) { ids.forEach(function (i) { list.push([seq, i]); }); }
+    add(first, logo, [0]); add(first, lite, [0]); add(first, logo, lo.slice(0, nl)); add(first, lite, li.slice(0, nc));
+    var hf = Math.ceil(li.length / 4), lh = Math.ceil(lo.length / 2);
+    add(rest, keyed, keyed.order()); add(rest, logo, lo.slice(nl, lh)); add(rest, lite, li.slice(nc, hf)); add(rest, logo, lo.slice(lh)); add(rest, lite, li.slice(hf));
+    started = true; phPump();
+  }
   function loadAll() {
+    if (PH) { loadPhone(); return; }
     logo.load(0, 'high').then(function (ok) {
       if (!ok) { goStatic('poster frame failed'); return; }
       sec.classList.add('is-ready'); queueRender();
@@ -298,6 +405,15 @@
   }
   /* city picture: the full-quality frame when one is within reach, otherwise the light copy */
   function drawCity(f, lay) {
+    if (PH) {
+      var got = drawSeq(lite, f, lay);
+      if (sharp && Math.abs(sharp.f - f) <= 1) {      // stopped here: ease the sharp frame in over the light one
+        var a = Math.min(1, (performance.now() - sharp.t) / 220);
+        ctx.globalAlpha = a; ctx.drawImage(sharp.im, lay.x, lay.y, SW * lay.s, SH * lay.s); ctx.globalAlpha = 1; got = true;
+        if (a < 1) { requestAnimationFrame(function () { lastKey = ''; queueRender(); }); }
+      }
+      return got;
+    }
     var hi = city.pair(f), lo = lite.pair(f);
     if (!hi) return drawSeq(lite, f, lay);
     function off(pr) { return pr ? Math.max(Math.abs(f - pr.a), Math.abs(pr.b - f)) : 1e9; }
@@ -335,7 +451,7 @@
                    : Math.min(h * (s.descOnSign ? 0.36 : 0.5), w * 0.86 / (title.length * 0.66));
     var inner = (!media && s.surface === 'existing') ? '<i class="sign-bg"></i>' : '';
     if (x.video) inner += '<video class="sign-v" muted loop playsinline preload="none"' + (x.video.poster ? ' data-poster="' + x.video.poster + '"' : '') + ' autoplay disablepictureinpicture' + '></video>';
-    if (x.images) inner += '<div class="sign-ss">' + x.images.map(function (u, i) { return '<img src="' + u + '" alt="" loading="lazy"' + (i ? '' : ' class="on"') + '>'; }).join('') + '</div>';
+    if (x.images) inner += '<div class="sign-ss">' + x.images.map(function (u, i) { return '<img data-src="' + u + '" alt=""' + (i ? '' : ' class="on"') + '>'; }).join('') + '</div>';
     if (media) inner += '<i class="sign-shade"></i><i class="sign-edge"></i>';
     inner += '<div class="sign-in" style="padding:0 ' + Math.round(w * 0.07) + 'px">' +
       '<span class="sign-n" style="font-size:' + Math.round(Math.max(ts * 0.3, 16)) + 'px">' + s.n + '</span>' +
@@ -352,7 +468,8 @@
 
   /* sign posters wait until the film is in (or the sign is coming up) */
   function poster1(v) { if (v && v.dataset.poster) { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); } }
-  function posters() { signs.forEach(function (g) { poster1(g.vid); }); }
+  function pics(g) { poster1(g.vid); g.ss.forEach(function (im) { if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute('data-src'); } }); }
+  function posters() { signs.forEach(pics); }
 
   /* ---------- pop-up ----------------------------------------------------- */
   var modal = document.createElement('div');
@@ -489,17 +606,23 @@
     else { uS += d * (1 - Math.exp(-dt / 70)); queueRender(); }  // ~70 ms glide, keeps running until it catches up
     return uS;
   }
+  var phLast = '';
+  function phFollow(st) {                            // tell the phone loader where the camera is, only when it moves
+    var k = st.kind + st.f.toFixed(2) + st.t.toFixed(3); if (k === phLast) return; phLast = k;
+    if (st.kind === 'logo') phMove(logo, st.f); else phMove(lite, st.kind === 'city' ? st.f : 0);
+  }
   function queueRender() { if (!rendering) { rendering = true; requestAnimationFrame(function () { rendering = false; render(); }); } }
   function onScroll() { queueRender(); }
 
   function render() {
     if (sec.classList.contains('is-static')) return;
+    if (PH && !sec.classList.contains('is-ready') && logo.ok[0]) sec.classList.add('is-ready');
     var u = curU();
     if (u > total + 1.2 || u < -1.2) return; // off screen
     var st = stateAt(u);
     var key = st.kind + ':' + st.f.toFixed(3) + ':' + st.t.toFixed(4) + ':' + W + 'x' + H;
     if (key === lastKey) return; lastKey = key;
-    if (st.kind !== 'logo' || st.f > 60) manage(st.kind === 'city' ? st.f : 0);   // follow the camera
+    if (PH) phFollow(st); else if (st.kind !== 'logo' || st.f > 60) manage(st.kind === 'city' ? st.f : 0);   // follow the camera
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -564,12 +687,12 @@
       g.el.style.visibility = 'visible'; g.on = true;
       var hot = v > 0.6;
       if (hot !== g.hot) { g.hot = hot; g.el.classList.toggle('on-hot', hot); g.el.tabIndex = hot ? 0 : -1; }
+      pics(g);
       if (g.vid) {
-        poster1(g.vid);
-        if (v > 0.15) {
+        if (v > 0.15 && (!PH || phoneDone || settled || g.vid.getAttribute('src'))) {
           if (!g.vid.getAttribute('src')) { g.vid.src = (phone && g.x.video.loopM) || g.x.video.loop || g.x.video.src; g.vid.addEventListener('loadedmetadata', function () { try { g.vid.currentTime = g.x.video.start || 0; } catch (e) {} }, { once: true }); }
           if (g.vid.paused) { var pr = g.vid.play(); if (pr && pr.catch) pr.catch(function () {}); }
-        } else if (!g.vid.paused) g.vid.pause();
+        } else if (v <= 0.15 && !g.vid.paused) g.vid.pause();
       }
       if (g.ss.length && v > 0.15) { var now = performance.now(); if (now - g.st > 2400) { g.st = now; g.ss[g.si].classList.remove('on'); g.si = (g.si + 1) % g.ss.length; g.ss[g.si].classList.add('on'); } }
       if (v > bestV) { bestV = v; best = g.s; bestZ = g.z; }
@@ -601,5 +724,5 @@
   });
   window.addEventListener('load', function () { secTop = sec.getBoundingClientRect().top + scrollY; queueRender(); });
   /* expose for testing/tuning in the console */
-  window.__cine = { city: city, lite: lite, stateAt: stateAt, total: function () { return total; }, segs: segs, vh: function () { return vh; }, top: function () { return secTop; }, render: function () { lastKey = ''; render(); } };
+  window.__cine = { phone: PH, stats: function () { var n = 0, mb = 0; [logo, keyed, lite, city].forEach(function (sq) { sq.imgs.forEach(function (o) { if (o) { n++; mb += (o.im.width || 0) * (o.im.height || 0) * 4 / 1048576; } }); }); return { unpacked: n, mb: Math.round(mb), done: phoneDone, light: lite.idx.filter(function (i) { return PH ? lite.blob[i] : lite.ok[i]; }).length, sharp: !!sharp, downloading: dl }; }, city: city, lite: lite, stateAt: stateAt, total: function () { return total; }, segs: segs, vh: function () { return vh; }, top: function () { return secTop; }, render: function () { lastKey = ''; render(); } };
 })();

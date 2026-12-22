@@ -223,7 +223,7 @@
         seq.busy[i] = 'dec'; dec++;
         unpack(seq.blob[i]).then(function (im) {
           dec--; delete seq.busy[i];
-          if (!phWant(seq, q)) { release(im); } else { seq.imgs[i] = { im: im }; seq.ok[i] = true; lastKey = ''; queueRender(); }
+          if (!phWant(seq, q)) { release(im); } else { seq.imgs[i] = { im: im, c: seq.crop && seq.crop[i] }; seq.ok[i] = true; lastKey = ''; queueRender(); }
           phDecode();
         }, function () { dec--; phDecode(); });       // an unreadable frame stays marked busy and is skipped
       })(best[0], best[1], best[2]);
@@ -232,6 +232,7 @@
   function phPump() {
     if (!started || sec.classList.contains('is-static')) return;
     phDecode();
+    if (packing) return;                             // the film is arriving as one file
     while (dl + wait < 10) {
       var j = null, seq = phCam.seq, q, best = 1e9;
       while (first.length && !j) { var a = first.shift(); if (!a[0].blob[a[1]] && !a[0].busy[a[1]]) j = a; }
@@ -271,6 +272,59 @@
       if (sharp) release(sharp.im); sharpAbort = null; sharp = { f: n, im: im, t: performance.now() }; lastKey = ''; queueRender();
     }).catch(function () { if (sharpFor === i) sharpFor = -1; });
   }
+  /* The whole phone film is ONE streamed file (assets/cine/phone/film-*.bin): a coarse pass of the
+     full journey first, then the frames in between, every picture cropped to what a phone shows.
+     The request is started by the small script in the page's <head>. A dropped or stalled
+     connection picks up where it left off; if the file can't be had, single frames are used. */
+  var packing = false;
+  function packFit() { var r = innerWidth / innerHeight; return !!window.__film && innerWidth <= 480 && r > 0.42 && r < 0.72; }
+  function filmOver() { window.__filmDone = true; try { window.dispatchEvent(new Event('ccfilm')); } catch (e) {} }
+  function loadPack(done, fail) {
+    var F = window.__film, map = { l: logo, k: keyed, c: lite }, buf = null, got = 0, items = null, at = 0, next = 0, tryN = 0, head = [], headLen = 0;
+    [logo, keyed, lite].forEach(function (q) { q.crop = {}; });
+    function feed(u8) {
+      tryN = 0;
+      if (!buf) { buf = new Uint8Array(1 << 21); }
+      if (got + u8.length > buf.length) { var nb = new Uint8Array(Math.max(buf.length * 2, got + u8.length)); nb.set(buf.subarray(0, got)); buf = nb; }
+      buf.set(u8, got); got += u8.length;
+      if (!items && got >= 8) {
+        if (buf[0] !== 67 || buf[1] !== 67 || buf[2] !== 80) throw new Error('not a film file');
+        var n = buf[4] | buf[5] << 8 | buf[6] << 16; if (got < 8 + n) return;
+        var t = '', i; for (i = 8; i < 8 + n; i++) t += String.fromCharCode(buf[i]);
+        items = JSON.parse(t); at = 8 + n;
+      }
+      var any = false;
+      while (items && next < items.items.length && got >= at + items.items[next][2]) {
+        var it = items.items[next++], q = map[it[0]];
+        q.crop[it[1]] = it[3] === 0 && it[4] === SW ? null : [it[3], it[4]];
+        q.blob[it[1]] = new Blob([buf.slice(at, at + it[2])], { type: items.type });
+        at += it[2]; any = true;
+      }
+      if (any) phDecode();
+    }
+    function whole() { return items && next === items.items.length; }
+    function read(resp, ac) {
+      if (!resp.ok) throw new Error('film ' + resp.status);
+      if (got && resp.status !== 206) { got = 0; at = 0; next = 0; items = null; }   // server sent it from the start again
+      if (!resp.body || !resp.body.getReader) return resp.arrayBuffer().then(function (b) { feed(new Uint8Array(b)); });
+      var rd = resp.body.getReader(), dog;
+      return new Promise(function (ok, no) {
+        function step() {
+          clearTimeout(dog); dog = setTimeout(function () { no(new Error('stalled')); try { rd.cancel(); } catch (e) {} }, 7000);
+          rd.read().then(function (r) { clearTimeout(dog); if (r.done) return ok(); try { feed(r.value); } catch (e) { return no(e); } step(); }, function (e) { clearTimeout(dog); no(e); });
+        }
+        step();
+      });
+    }
+    function go(p) {
+      p.then(read).then(function () { if (!whole()) throw new Error('cut short'); buf = null; done(); }).catch(function () {
+        if (whole()) { buf = null; done(); return; }
+        if (++tryN > 8) { fail(); return; }
+        setTimeout(function () { go(F.type.then(function (t) { return fetch(F.url(t), got ? { headers: { Range: 'bytes=' + got + '-' } } : {}); })); }, Math.min(2500, 300 * tryN));
+      });
+    }
+    go(F.first);
+  }
   function loadPhone() {
     logo.idx = logo.idx.filter(function (i) { return i % 2 === 0; }); keyed.idx = keyed.idx.filter(function (i) { return i % 2 === 0; });
     phInit(logo, 6, 8); phInit(keyed, 9, 1); phInit(lite, 12, 8); phCam.seq = logo;
@@ -279,7 +333,14 @@
     add(first, logo, [0]); add(first, lite, [0]); add(first, logo, lo.slice(0, nl)); add(first, lite, li.slice(0, nc));
     var hf = Math.ceil(li.length / 4), lh = Math.ceil(lo.length / 2);
     add(rest, keyed, keyed.order()); add(rest, logo, lo.slice(nl, lh)); add(rest, lite, li.slice(nc, hf)); add(rest, logo, lo.slice(lh)); add(rest, lite, li.slice(hf));
-    started = true; phPump();
+    started = true;
+    if (packFit()) {
+      packing = true;
+      var gate = setTimeout(filmOver, 25000);        // sound never waits longer than this
+      loadPack(function () { packing = false; phoneDone = true; clearTimeout(gate); filmOver(); posters(); lastKey = ''; queueRender(); },
+               function () { packing = false; [logo, keyed, lite].forEach(function (q) { q.crop = q.crop || {}; }); clearTimeout(gate); filmOver(); phPump(); });
+    } else filmOver();
+    phPump();
   }
   function loadAll() {
     if (PH) { loadPhone(); return; }
@@ -397,10 +458,10 @@
   /* ---------- drawing ---------------------------------------------------- */
   function drawSeq(seq, f, lay, alpha) {
     var pr = seq.pair(f); if (!pr) return false;
-    var A = seq.imgs[pr.a].im, w = SW * lay.s, h = SH * lay.s;
+    function put(o) { var c = o.c || [0, SW]; ctx.drawImage(o.im, lay.x + c[0] * lay.s, lay.y, (c[1] - c[0]) * lay.s, SH * lay.s); }   // phone frames are cropped to c = [left, right]
     ctx.globalAlpha = alpha == null ? 1 : alpha;
-    ctx.drawImage(A, lay.x, lay.y, w, h);
-    if (pr.t > 0.02 && pr.b !== pr.a) { ctx.globalAlpha = (alpha == null ? 1 : alpha) * pr.t; ctx.drawImage(seq.imgs[pr.b].im, lay.x, lay.y, w, h); }
+    put(seq.imgs[pr.a]);
+    if (pr.t > 0.02 && pr.b !== pr.a) { ctx.globalAlpha = (alpha == null ? 1 : alpha) * pr.t; put(seq.imgs[pr.b]); }
     ctx.globalAlpha = 1; return true;
   }
   /* city picture: the full-quality frame when one is within reach, otherwise the light copy */

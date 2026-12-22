@@ -669,6 +669,8 @@ html body .w-cap b{font-size:clamp(13px,1.35vw,19px)!important}
 .cine{position:relative; background:#000; z-index:1}
 .cine-stage{position:relative; height:100vh; height:100svh; overflow:hidden; background:#000}
 .js .cine:not(.is-static) .cine-stage{position:sticky; top:0}
+/* full length of the opening from first paint, so nothing below it looks "near" and loads early (cine.js sets the exact value) */
+@media (prefers-reduced-motion:no-preference){.js .cine:not(.is-static){height:1020vh; height:1020svh}}
 .cine-poster{position:absolute; max-width:none; width:auto; height:86vh; height:86svh; top:14.58svh; left:calc(70vw - 111.64svh);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .cine-canvas{position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity .35s var(--ease)}
@@ -2076,15 +2078,17 @@ document.getElementById('workGrid').innerHTML = WORK.map(g => `
       <span class="cnr tl"></span><span class="cnr tr"></span><span class="cnr bl"></span><span class="cnr br"></span>
       ${v.src === 'file'
         ? `<video src="${v.id}" data-poster="${v.poster}" controls playsinline preload="none" title="${v.title}"></video>`
-        : `<iframe src="${embedUrl(v)}"
-              title="${v.title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+        : `<iframe data-src="${embedUrl(v)}"
+              title="${v.title}" referrerpolicy="strict-origin-when-cross-origin"
               scrolling="no" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>`}
     </div>
     <figcaption class="w-cap"><b>${v.title}</b><small>${v.tag}</small>${v.src === 'file' ? '' : `<a class="w-open" href="${openUrl(v)}" target="_blank" rel="noopener">${v.src === 'instagram' ? 'Open on Instagram' : v.src === 'youtube' ? 'Watch on YouTube' : 'Full screen'} &#8599;</a>`}</figcaption>
   </figure>`).join('')).join('');
-/* poster pictures load when the visitor gets near them, so they never compete with the opening */
-(function(){ var vs=document.querySelectorAll('#workGrid video[data-poster]'); if(!('IntersectionObserver' in window)){ vs.forEach(v=>v.poster=v.dataset.poster); return; }
-  var o=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.poster=e.target.dataset.poster; o.unobserve(e.target); } }),{rootMargin:'1500px 0px'}); vs.forEach(v=>o.observe(v)); })();
+/* YouTube and Drive players and poster pictures load only near the Work section, so they never compete with the opening */
+(function(){ var els=document.querySelectorAll('#workGrid video[data-poster], #workGrid iframe[data-src]');
+  function load(n){ if(n.dataset.src){ n.src=n.dataset.src; n.removeAttribute('data-src'); } else n.poster=n.dataset.poster; }
+  if(!('IntersectionObserver' in window)){ els.forEach(load); return; }
+  var o=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ o.unobserve(e.target); load(e.target); } }),{rootMargin:'1200px 0px'}); els.forEach(n=>o.observe(n)); })();
 
 /* ============================================================
    3) SCROLL REVEAL
@@ -2141,7 +2145,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
 <script src="assets/cine/config.js"></script>
 <a class="cc-qbar" href="#quote" aria-label="Get a quote">Get a quote</a>
-<script src="assets/cine/cine.js?v=6"></script>
+<script src="assets/cine/cine.js?v=7"></script>
 <script src="assets/cine/intro.js" defer></script>
 <script src="assets/fx/fx.js" defer></script>
 <!-- ambient sound: starts on the visitor's first tap/click/key, with a mute button -->

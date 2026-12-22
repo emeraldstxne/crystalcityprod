@@ -983,6 +983,7 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
   function le(v,k){ var o=""; while(k--){ o+=String.fromCharCode(v&255); v>>=8; } return o; }
   for(var i=0;i<n;i++) s+=String.fromCharCode(128);
   a.src="data:audio/wav;base64,"+btoa(s); a.loop=true;
+  setTimeout(function(){ if(!window.__filmDone) window.dispatchEvent(new Event("ccfilm")); },30000);   /* whatever happens, the music comes */
   window.addEventListener("ccfilm",function f(){
     window.removeEventListener("ccfilm",f);
     var on=!a.paused; a.loop=false; a.src=real;
@@ -2175,7 +2176,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
 <script src="assets/cine/config.js"></script>
 <a class="cc-qbar" href="#quote" aria-label="Get a quote">Get a quote</a>
-<script src="assets/cine/cine.js?v=8"></script>
+<script src="assets/cine/cine.js?v=9"></script>
 <script src="assets/cine/intro.js" defer></script>
 <script src="assets/fx/fx.js" defer></script>
 <!-- ambient sound: starts on the visitor's first tap/click/key, with a mute button -->

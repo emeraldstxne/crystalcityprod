@@ -13,6 +13,7 @@ addEventListener("pageshow",ccTop);
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="preload" as="image" href="assets/cine/poster-logo.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/cine/city/l/000.webp" type="image/webp">
 <title>Crystal City Productions | Video Production Company — DFW, Miami, Chicago, NYC &amp; LA</title>
 <meta name="description" content="Crystal City Productions is a Dallas–Fort Worth video production company: commercials, real estate videography, social media content and targeted ads. Also serving Miami, Chicago, New York, Los Angeles and worldwide.">
 <link rel="canonical" href="https://crystalcityprod.com/">
@@ -737,7 +738,7 @@ html.cm-open{overflow:hidden}
 .sign:has(.sign-bg) .sign-in{position:relative}
 .cine-dock{position:absolute; right:clamp(10px,2vw,28px); top:50%; transform:translateY(-50%); z-index:4; display:flex; flex-direction:column; gap:6px; opacity:0; visibility:hidden; transition:opacity .4s var(--ease)}
 .cine-dock.on{opacity:1; visibility:visible}
-.cine-dock button{display:flex; align-items:center; justify-content:flex-end; gap:10px; background:none; border:0; padding:5px 0; cursor:pointer; color:var(--mute-2); font:inherit}
+.cine-dock button{display:flex; flex-direction:row-reverse; align-items:center; justify-content:flex-start; gap:10px; background:none; border:0; padding:5px 0; cursor:pointer; color:var(--mute-2); font:inherit}
 .cine-dock b{font-weight:500; font-size:10px; letter-spacing:.2em; min-width:30px; height:26px; display:grid; place-items:center; border:1px solid var(--champagne-line); background:rgba(5,5,5,.55)}
 .cine-dock span{font-size:10px; letter-spacing:.22em; text-transform:uppercase; opacity:0; transform:translateX(6px); transition:.25s; white-space:nowrap; background:rgba(5,5,5,.7); padding:6px 9px}
 .cine-dock button:hover span,.cine-dock button:focus-visible span{opacity:1; transform:none}
@@ -2085,7 +2086,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
 <script src="assets/cine/config.js"></script>
 <a class="cc-qbar" href="#quote" aria-label="Get a quote">Get a quote</a>
-<script src="assets/cine/cine.js?v=4"></script>
+<script src="assets/cine/cine.js?v=5"></script>
 <script src="assets/cine/intro.js" defer></script>
 <script src="assets/fx/fx.js" defer></script>
 <!-- ambient sound: starts on the visitor's first tap/click/key, with a mute button -->

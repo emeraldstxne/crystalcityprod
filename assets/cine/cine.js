@@ -60,7 +60,7 @@
   Seq.prototype.load = function (i, prio, warm) {
     var self = this;
     if (this.imgs[i]) return this.imgs[i].p;
-    var im = new Image(); im.decoding = 'async';
+    var cancel, im = new Image(); im.decoding = 'async';
     if (prio && 'fetchPriority' in im) im.fetchPriority = prio;
     var p = new Promise(function (res) {
       im.onload = function () {
@@ -70,13 +70,11 @@
         if (im.decode) im.decode().then(ready, ready); else ready();
       };
       im.onerror = function () { failures++; res(false); };
+      cancel = function () { res(false); };
     });
-    im.src = this.url(i); this.imgs[i] = { im: im, p: p };
+    im.src = this.url(i); this.imgs[i] = { im: im, p: p, cancel: cancel };
     return p;
   };
-  /* memory + bandwidth: only a window of frames around the camera stays loaded,
-     plus a sparse "backbone" (every k-th frame) so a fast scroll or a jump
-     always has something to show while the exact frames stream in. */
   Seq.prototype.pos = function (f) {
     var idx = this.idx, lo = 0, hi = idx.length - 1;
     while (lo < hi) { var mid = (lo + hi) >> 1; if (idx[mid] < f) lo = mid + 1; else hi = mid; }
@@ -85,16 +83,7 @@
   Seq.prototype.drop = function (i) {
     var o = this.imgs[i]; if (!o) return;
     o.im.onload = o.im.onerror = null; o.im.removeAttribute('src');
-    delete this.imgs[i]; this.ok[i] = false;
-  };
-  Seq.prototype.window = function (f, radius, k, all, noBackbone) {
-    var n = this.idx.length, pc = this.pos(f), p, i, d;
-    for (p = 0; p < n; p++) {
-      i = this.idx[p]; d = Math.abs(p - pc);
-      if (all || d <= radius) { if (!this.imgs[i]) this.load(i, d <= 4 ? 'high' : 'low', d <= radius); }
-      else if (p % k === 0 || p === n - 1) { if (!noBackbone && !this.imgs[i]) this.load(i, 'low'); }
-      else if (this.imgs[i]) this.drop(i);
-    }
+    delete this.imgs[i]; this.ok[i] = false; o.cancel();
   };
   /* coarse-to-fine order so scrubbing works while the rest streams in */
   Seq.prototype.order = function () {
@@ -132,33 +121,65 @@
     for (var s = p.base === 0 ? 0 : st; s <= p.n; s += st) city.idx.push(p.base + s);
     if (city.idx[city.idx.length - 1] !== p.base + p.n) city.idx.push(p.base + p.n);
   });
-  var KEEP = 6, RAD = device === 'm' ? 14 : 36;   // backbone spacing, window radius (in frames kept)
-  var lastMgr = null, bbReady = false;
+  /* a light copy of the whole city film (800px, about 4 MB in all) loads first, so the
+     city is on screen straight away everywhere; the full-quality frames replace it in place */
+  var lite = new Seq('city/l', 0, 1); lite.idx = [];
+  for (var li = 0; li < M.cityLast; li += 2) lite.idx.push(li);
+  lite.idx.push(M.cityLast);
+
+  /* full-quality frames: only a window around the camera is kept (positions in city.idx) */
+  var AHEAD = device === 'm' ? 14 : 36, BEHIND = device === 'm' ? 6 : 14;
+  var camPos = 0, camDir = 1, inCity = false;
   function manage(cityF) {
-    var key = Math.round(cityF / 2);
-    if (key === lastMgr) return; lastMgr = key;
-    city.window(cityF, RAD, KEEP, false, !bbReady);   // (the emblem film is small, so it stays fully loaded)
+    var p = city.pos(cityF); inCity = true;
+    if (p === camPos) return;
+    camDir = p > camPos ? 1 : -1; camPos = p;
+    for (var q = 0; q < city.idx.length; q++) if (city.imgs[city.idx[q]] && !inWindow(q)) city.drop(city.idx[q]);
+    pump();
+  }
+  function inWindow(q) { var d = (q - camPos) * camDir; return q === 0 || (d >= -BEHIND && d <= AHEAD); }
+  /* next full-quality frame to fetch: nearest first, ahead of the camera before behind it,
+     every other frame before the ones in between */
+  function nextSharp(max) {
+    var best = null, bestC = 1e9;
+    for (var q = Math.max(0, camPos - AHEAD); q <= Math.min(city.idx.length - 1, camPos + AHEAD); q++) {
+      if (!inWindow(q) || city.imgs[city.idx[q]]) continue;
+      var d = (q - camPos) * camDir, c = d < 0 ? -d * 2 + 2 : d;
+      if (c > max) continue;
+      if (device === 'd' && q % 2 && Math.abs(d) > 1) c += 14;
+      if (c < bestC) { bestC = c; best = q; }
+    }
+    return best === null ? null : [city, city.idx[best]];
   }
 
-  /* load: first frame now, the whole emblem hand-off next, then a sparse
-     backbone of the city; exact frames around the camera stream in as you scroll */
+  /* one loader, few requests at a time, always picking the most useful frame next */
+  var first = [], rest = [], inflight = 0, MAX = 8, started = false;
+  function take(list) {
+    while (list.length) { var j = list[0]; if (j[0].imgs[j[1]]) list.shift(); else return list.shift(); }
+    return null;
+  }
+  function pump() {
+    if (!started || sec.classList.contains('is-static')) return;
+    while (inflight < MAX) {
+      var j = take(first) || (inCity && nextSharp(6)) || take(rest) || nextSharp(1e6);
+      if (!j) return;
+      inflight++;
+      j[0].load(j[1], j[0] === city && !inCity ? 'low' : 'high').then(function () {
+        inflight--;
+        if (failures > 8) goStatic('frames failed to load'); else pump();
+      });
+    }
+  }
   function loadAll() {
     logo.load(0, 'high').then(function (ok) {
       if (!ok) { goStatic('poster frame failed'); return; }
       sec.classList.add('is-ready'); queueRender();
-      var jobs = [];
-      logo.order().forEach(function (i) { jobs.push([logo, i]); });
-      keyed.idx.forEach(function (i) { jobs.push([keyed, i]); });
-      var bb = {}; city.idx.forEach(function (i, p) { if (p % KEEP === 0 || p === city.idx.length - 1) bb[i] = 1; });
-      city.order().forEach(function (i) { if (bb[i]) jobs.push([city, i]); });
-      var inflight = 0, k = 0, MAX = 6;
-      (function pump() {
-        while (inflight < MAX && k < jobs.length) {
-          var j = jobs[k++]; inflight++;
-          j[0].load(j[1], 'low').then(function () { inflight--; if (failures > 8) goStatic('frames failed to load'); else pump(); });
-        }
-        if (k >= jobs.length && !inflight) { bbReady = true; lastMgr = null; lastKey = ''; queueRender(); }
-      })();
+      var lo = logo.order(), li = lite.order(), nl = Math.ceil(lo.length / 4), nc = Math.ceil(li.length / 8);
+      function add(list, seq, ids) { ids.forEach(function (i) { list.push([seq, i]); }); }
+      add(first, lite, [0]); add(first, city, [0]);              // the skyline itself, light then sharp
+      add(first, logo, lo.slice(0, nl)); add(first, lite, li.slice(0, nc));   // a coarse pass of the whole journey
+      add(rest, keyed, keyed.idx); add(rest, logo, lo.slice(nl)); add(rest, lite, li.slice(nc));
+      started = true; pump();
     });
   }
 
@@ -266,6 +287,16 @@
     ctx.drawImage(A, lay.x, lay.y, w, h);
     if (pr.t > 0.02 && pr.b !== pr.a) { ctx.globalAlpha = (alpha == null ? 1 : alpha) * pr.t; ctx.drawImage(seq.imgs[pr.b].im, lay.x, lay.y, w, h); }
     ctx.globalAlpha = 1; return true;
+  }
+  /* city picture: the full-quality frame when one is within reach, otherwise the light copy */
+  function drawCity(f, lay) {
+    var hi = city.pair(f), lo = lite.pair(f);
+    if (!hi) return drawSeq(lite, f, lay);
+    function off(pr) { return pr ? Math.max(Math.abs(f - pr.a), Math.abs(pr.b - f)) : 1e9; }
+    if (off(hi) <= 2 || off(hi) <= off(lo)) return drawSeq(city, f, lay);
+    var n = Math.abs(f - hi.a) <= Math.abs(hi.b - f) ? hi.a : hi.b;
+    if (Math.abs(f - n) <= 1) return drawSeq(city, n, lay);      // its neighbour is still loading: show the sharp one
+    return drawSeq(lite, f, lay);
   }
   function feather(lay, clipH) { // soften film edges that end inside the viewport
     var w = SW * lay.s, h = SH * lay.s, fw = Math.min(w * 0.12, 160), g;
@@ -456,7 +487,7 @@
     var st = stateAt(u);
     var key = st.kind + ':' + st.f.toFixed(3) + ':' + st.t.toFixed(4) + ':' + W + 'x' + H;
     if (key === lastKey) return; lastKey = key;
-    if (st.kind !== 'logo' || st.f > 60) manage(st.kind === 'city' ? st.f : 0);   // city frames stream in only once the emblem is nearly done
+    if (st.kind !== 'logo' || st.f > 60) manage(st.kind === 'city' ? st.f : 0);   // follow the camera
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -476,7 +507,7 @@
       cityVis = sstep(HD.revealFrom, HD.holdFrame, f);
       if (cityVis > 0 && f >= M.keyedFrom) {
         // the skyline's first frame, seen through the dark opening (same camera as the emblem)
-        drawSeq(city, 0, phone ? lay : cityLayout(0, 1), cityVis);
+        drawSeq(city.ok[0] ? city : lite, 0, phone ? lay : cityLayout(0, 1), cityVis);
         if (!drawSeq(keyed, f, lay)) drawSeq(logo, f, lay);
       } else drawSeq(logo, f, lay);
       feather(lay);
@@ -486,7 +517,7 @@
       // camera eases forward into the city while the gold edges sweep past the lens
       var cz = lerp(1.05, 1, push), cx = W / 2, cy = H / 2;
       var cz2 = { s: cl.s * cz, x: cx - (cx - cl.x) * cz, y: cy - (cy - cl.y) * cz };
-      drawSeq(city, 0, cz2); if (phone) feather(cz2);
+      drawSeq(city.ok[0] ? city : lite, 0, cz2); if (phone) feather(cz2);
       var k = lerp(1, C.handoff.pushScale, Math.pow(push, 1.6));
       var ox = lay0.x + HD.origin[0] * lay0.s, oy = lay0.y + HD.origin[1] * lay0.s;
       var kl = { s: lay0.s * k, x: ox - (ox - lay0.x) * k, y: oy - (oy - lay0.y) * k };
@@ -495,7 +526,7 @@
     } else {
       cityF = st.f;
       var lc = cityLayout(cityF);
-      drawSeq(city, cityF, lc);
+      drawCity(cityF, lc);
       if (phone) feather(lc, H);
       var fade = sstep(C.release.fadeFrom, M.cityLast, cityF) * 0.55;
       if (fade > 0) { ctx.globalAlpha = fade; ctx.fillStyle = '#08080A'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
@@ -557,5 +588,5 @@
   });
   window.addEventListener('load', function () { secTop = sec.getBoundingClientRect().top + scrollY; queueRender(); });
   /* expose for testing/tuning in the console */
-  window.__cine = { city: city, stateAt: stateAt, total: function () { return total; }, segs: segs, vh: function () { return vh; }, top: function () { return secTop; }, render: function () { lastKey = ''; render(); } };
+  window.__cine = { city: city, lite: lite, stateAt: stateAt, total: function () { return total; }, segs: segs, vh: function () { return vh; }, top: function () { return secTop; }, render: function () { lastKey = ''; render(); } };
 })();

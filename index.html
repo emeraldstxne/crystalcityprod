@@ -86,7 +86,7 @@ html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--ink); color:var(--paper);
   font-family:var(--sans); font-weight:300; font-size:17px; line-height:1.65;
-  overflow-x:hidden; -webkit-font-smoothing:antialiased;
+  overflow-x:hidden; overflow-x:clip; -webkit-font-smoothing:antialiased;   /* clip, not hidden: hidden can turn the body into its own scroll box on iPhone, which un-pins the city */
 }
 img{max-width:100%; display:block}
 a{color:inherit; text-decoration:none}
@@ -736,7 +736,7 @@ html body .cm-t{font-size:clamp(30px,3.6vw,52px); line-height:1; letter-spacing:
 .cm-cta{display:flex; flex-wrap:wrap; gap:12px; margin-top:26px}
 .cm-x{position:absolute; top:10px; right:10px; z-index:3; width:42px; height:42px; border:1px solid var(--champagne-line); background:rgba(5,5,5,.7); color:#F4EEE2; font-size:22px; line-height:1; cursor:pointer}
 .cm-x:hover{border-color:var(--champagne)}
-html.cm-open{overflow:hidden}
+.cine-modal{overscroll-behavior:contain} .cm-card{overscroll-behavior:contain}
 @media (max-width:820px){.cm-card{grid-template-columns:1fr}.cm-media video,.cm-media img{max-height:46vh}}
 
 .sign-bg{position:absolute; inset:0; opacity:0; background:linear-gradient(178deg,#151413 0%,#070707 34%,#030303 100%); box-shadow:inset 0 0 0 4px rgba(217,195,154,.95), inset 0 0 0 9px #050505, inset 0 0 0 10px rgba(217,195,154,.18), 0 18px 50px rgba(0,0,0,.55)}
@@ -998,7 +998,9 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
   var g=document.getElementById("ccGate"), seen=false;
   try{ seen=sessionStorage.getItem("ccEntered")==="1"; }catch(e){}
   if(/[?&]nogate\b/.test(location.search)||(seen&&!/[?&]gate=again\b/.test(location.search))) return;
-  g.classList.add("show"); document.documentElement.style.overflow="hidden";
+  g.classList.add("show");
+  /* hold the page still behind the entry screen WITHOUT overflow:hidden on <html>: on iPhone that leaves the city un-pinned (black) afterwards */
+  ["touchmove","wheel"].forEach(function(t){ g.addEventListener(t,function(e){ e.preventDefault(); },{passive:false}); });
   g.addEventListener("click",function(e){
     if(window.__ccGateReady||window.__ccTap||!e.target.closest) return;
     var go=e.target.closest(".g-go"), quiet=e.target.closest(".g-quiet"); if(!go&&!quiet) return;
@@ -2176,7 +2178,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
 <script src="assets/cine/config.js"></script>
 <a class="cc-qbar" href="#quote" aria-label="Get a quote">Get a quote</a>
-<script src="assets/cine/cine.js?v=9"></script>
+<script src="assets/cine/cine.js?v=10"></script>
 <script src="assets/cine/intro.js" defer></script>
 <script src="assets/fx/fx.js" defer></script>
 <!-- ambient sound: starts on the visitor's first tap/click/key, with a mute button -->
@@ -2234,7 +2236,6 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     if(!withSound) document.getElementById("ccAudio").pause();
     else if(withSound){ var a=document.getElementById("ccAudio"); if(a.paused){ try{ if(a.currentTime<10) a.currentTime=10; }catch(e){} a.play().catch(function(){}); } }
     try{ sessionStorage.setItem("ccEntered","1"); }catch(e){}
-    document.documentElement.style.overflow="";
     var t=location.hash&&document.getElementById(location.hash.slice(1));
     if(t) t.scrollIntoView({behavior:"instant",block:"start"}); else window.scrollTo(0,0);
     g.classList.add("out"); setTimeout(function(){ g.remove(); },1000);

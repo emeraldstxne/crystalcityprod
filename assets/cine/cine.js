@@ -34,7 +34,7 @@
   function goStatic(reason) {
     if (sec.classList.contains('is-static')) return;
     sec.classList.add('is-static'); sec.classList.remove('is-live');
-    sec.style.height = '';
+    sec.style.height = ''; stage.style.cssText = '';
     if (copy) { copy.style.cssText = ''; copy.removeAttribute('inert'); }
     window.removeEventListener('scroll', onScroll);
     if (window.console && reason) console.info('[cine] static mode:', reason);
@@ -572,6 +572,11 @@
     setTimeout(function () { mMedia.innerHTML = ''; }, 400);
     if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
   }
+  /* the page stays still behind the pop-up (never via overflow:hidden on <html>: that un-pins the city on iPhone) */
+  ['touchmove', 'wheel'].forEach(function (t) { modal.addEventListener(t, function (e) {
+    var card = e.target.closest && e.target.closest('.cm-card');
+    if (!card || card.scrollHeight <= card.clientHeight + 1) e.preventDefault();
+  }, { passive: false }); });
   modal.addEventListener('click', function (e) {
     if (e.target.classList.contains('cm-bg') || e.target.closest('.cm-x')) closeSign();
     else if (e.target.closest('.cm-cta a')) closeSign();
@@ -673,11 +678,27 @@
     if (st.kind === 'logo') phMove(logo, st.f); else phMove(lite, st.kind === 'city' ? st.f : 0);
   }
   function queueRender() { if (!rendering) { rendering = true; requestAnimationFrame(function () { rendering = false; render(); }); } }
-  function onScroll() { queueRender(); }
+  function onScroll() { pin(); queueRender(); }
+  /* safety net: the stage must stay pinned while the city plays. If the browser's own pinning
+     (position: sticky) isn't holding, pin it by hand. */
+  var byHand = false, pinMode = '';
+  function pin() {
+    if (sec.classList.contains('is-static')) return;
+    var r = sec.getBoundingClientRect(), inside = r.top <= 0 && r.bottom >= H;
+    if (!byHand) {
+      if (inside && Math.abs(stage.getBoundingClientRect().top) > 3) byHand = true; else return;
+    }
+    var m = r.top > 0 ? 'top' : inside ? 'hold' : 'end';
+    if (m === pinMode) return; pinMode = m;
+    stage.style.position = m === 'hold' ? 'fixed' : 'absolute';
+    stage.style.left = '0'; stage.style.width = '100%';
+    stage.style.top = m === 'end' ? 'auto' : '0'; stage.style.bottom = m === 'end' ? '0' : 'auto';
+  }
 
   function render() {
     if (sec.classList.contains('is-static')) return;
     if (PH && !sec.classList.contains('is-ready') && logo.ok[0]) sec.classList.add('is-ready');
+    pin();
     var u = curU();
     if (u > total + 1.2 || u < -1.2) return; // off screen
     var st = stateAt(u);

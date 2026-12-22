@@ -1,7 +1,1018 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Lacrimosa Museum of Art | Crystal City Productions</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; url=https://claude.ai/artifact/QGjMqXQPUgRLt6vC8iVphn">
-<link rel="canonical" href="https://claude.ai/artifact/QGjMqXQPUgRLt6vC8iVphn"><script>location.replace("https://claude.ai/artifact/QGjMqXQPUgRLt6vC8iVphn")</script>
-<style>body{background:#08080A;color:#E9BC53;font:15px system-ui;display:grid;place-items:center;height:100vh;margin:0}a{color:inherit}</style></head>
-<body><p>Opening <a href="https://claude.ai/artifact/QGjMqXQPUgRLt6vC8iVphn">Lacrimosa Museum of Art</a>&hellip;</p></body></html>
+<title>Lacrimosa Museum of Art</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Beyond the Frame — step inside a Renaissance masterpiece at the Lacrimosa Museum of Art.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23171713'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23ae9058' stroke-width='2'/%3E%3Cpath d='M25 19v26h16' fill='none' stroke='%23d9bf87' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: hushed, formal, opulent — a great museum at night.
+IDEA: the museum wall label and the curator's walk; the film is the gallery, text sits on it like engraved placards.
+PICTURE: the stitched 38-second journey, scrubbed by scroll, pausing at seven rooms.
+COLOUR and TYPE: obsidian, gallery green, antique gold, parchment; white type with deep shadow. Cormorant Garamond + Inter.
+LAYOUT: sticky full-bleed stage, placards alternating sides; then editorial museum bands: exhibitions, collection, visit, membership.
+*/
+:root{
+  color-scheme:dark;
+  --obsidian:#171713;--deep:#0e0e0b;--green:#333b32;--gold:#ae9058;--gold-hi:#d9bf87;
+  --parch:#e9e0cd;--crimson:#641e29;--ink:#f6f1e7;--muted:rgba(246,241,231,.72);
+  --serif:"Cormorant Garamond","Cormorant",Garamond,"Times New Roman",serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --shadow:0 1px 2px rgba(0,0,0,.75),0 2px 18px rgba(0,0,0,.55);
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
+a{color:inherit}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.skip{position:fixed;left:16px;top:-60px;z-index:200;background:var(--gold);color:#111;padding:10px 16px;text-decoration:none;font-weight:500;transition:top .2s}
+.skip:focus{top:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- entry gate ---------- */
+.gate{position:fixed;inset:0;z-index:150;display:grid;place-items:center;text-align:center;padding:24px;background:var(--deep);transition:opacity 1.6s ease,visibility 1.6s}
+.gate::before{content:"";position:absolute;inset:0;background:url(img/poster.jpg) center/cover;opacity:.22;filter:saturate(.8) blur(2px);transform:scale(1.04)}
+.gate::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(14,14,11,.35),rgba(14,14,11,.94) 70%)}
+.gate.gone{opacity:0;visibility:hidden}
+.gate-in{position:relative;z-index:1;max-width:560px}
+.crest{width:64px;height:64px;margin:0 auto 26px;color:var(--gold)}
+.gate h1{font:300 clamp(46px,8vw,78px)/1 var(--serif);letter-spacing:.14em;margin:0 0 0 .14em;text-transform:uppercase}
+.gate .est{font:italic 400 19px/1.4 var(--serif);color:var(--gold-hi);margin:10px 0 34px}
+.rule{display:flex;align-items:center;gap:14px;color:var(--gold);margin:0 auto 30px;max-width:340px}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.gate .pres{font:italic 300 clamp(26px,4vw,34px)/1.2 var(--serif);margin:0 0 6px}
+.gate .pres-sub{color:var(--muted);font-size:14.5px;margin:0 0 34px}
+.load{width:240px;height:1px;background:rgba(174,144,88,.25);margin:0 auto 12px;position:relative;overflow:hidden}
+.load i{position:absolute;inset:0;background:var(--gold-hi);transform-origin:left;transform:scaleX(0);transition:transform .3s}
+.load-txt{font-size:12.5px;color:var(--muted);letter-spacing:.04em;min-height:20px;margin-bottom:26px}
+.gate-actions{display:flex;flex-direction:column;align-items:center;gap:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 28px;border:1px solid var(--gold);background:rgba(174,144,88,.12);color:var(--ink);font:500 14px/1 var(--sans);letter-spacing:.06em;text-decoration:none;transition:background .3s,color .3s,border-color .3s,opacity .3s}
+.btn:hover{background:var(--gold);color:#14130f}
+.btn.solid{background:var(--gold);color:#14130f}
+.btn.solid:hover{background:var(--gold-hi)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.link-btn{background:none;border:0;min-height:44px;padding:0 10px;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(174,144,88,.6)}
+.link-btn:hover{color:var(--ink)}
+.credit{margin-top:34px;font:italic 400 15px/1.4 var(--serif);color:rgba(246,241,231,.5)}
+
+/* ---------- header ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px max(4vw,18px);transition:background .5s,padding .5s,transform .6s var(--ease)}
+.top::before{content:"";position:absolute;inset:0 0 -40px 0;background:linear-gradient(rgba(10,10,8,.72),rgba(10,10,8,0));pointer-events:none;z-index:-1;transition:opacity .5s}
+.top.solid{background:rgba(14,14,11,.94);padding-block:12px;border-bottom:1px solid rgba(174,144,88,.22)}
+.top.solid::before{opacity:0}
+.mark{display:flex;align-items:baseline;gap:12px;text-decoration:none;text-shadow:var(--shadow)}
+.mark b{font:400 26px/1 var(--serif);letter-spacing:.2em;text-transform:uppercase}
+.mark span{font:italic 400 15px/1 var(--serif);color:var(--gold-hi)}
+.nav{display:flex;align-items:center;gap:clamp(14px,2.4vw,34px)}
+.nav a{font-size:13.5px;letter-spacing:.05em;text-decoration:none;text-shadow:var(--shadow);opacity:.88;padding:10px 0;position:relative}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .35s var(--ease)}
+.nav a:hover{opacity:1}.nav a:hover::after{transform:scaleX(1)}
+.tools{display:flex;align-items:center;gap:10px}
+.snd{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.22);background:rgba(10,10,8,.35);font-size:12.5px;letter-spacing:.05em}
+.snd svg{width:18px;height:18px}
+.snd:hover{border-color:var(--gold)}
+.vol{width:84px;accent-color:var(--gold)}
+.top .btn{min-height:44px;padding:0 18px;font-size:12.5px}
+
+/* ---------- journey ---------- */
+.journey{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}
+.stage video,.stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage .poster{transition:opacity .6s}
+.stage.ready .poster{opacity:0}
+.shade{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(ellipse 120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.45)),
+  linear-gradient(to top,rgba(0,0,0,.55),transparent 34%)}
+.bar{position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,var(--gold),var(--gold-hi));transform-origin:left;transform:scaleX(0);z-index:3;opacity:.9}
+
+.hero{position:absolute;left:50%;top:75.5%;width:min(900px,92vw);transform:translateX(-50%);text-align:center;text-shadow:var(--shadow);transition:opacity .9s ease,transform 1.1s var(--ease)}
+.hero.off{opacity:0;transform:translate(-50%,-18px);pointer-events:none}
+.hero .kicker{font:italic 400 clamp(16px,1.5vw,20px)/1.2 var(--serif);color:var(--gold-hi);margin:0 0 2px}
+.hero h2{font:300 clamp(40px,4.6vw,66px)/1 var(--serif);margin:0;letter-spacing:.01em}
+.hero p{font-size:clamp(14.5px,1.15vw,17px);color:rgba(255,255,255,.9);margin:8px 0 0}
+
+.card{position:absolute;width:min(420px,calc(100vw - 40px));padding:28px 30px 26px;color:#fff;
+  background:linear-gradient(180deg,rgba(17,16,13,.82),rgba(17,16,13,.7));border:1px solid rgba(174,144,88,.5);
+  box-shadow:0 30px 80px rgba(0,0,0,.5);opacity:0;transform:translateY(16px);pointer-events:none;
+  transition:opacity .7s ease,transform .9s var(--ease);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.card::before{content:"";position:absolute;inset:6px;border:1px solid rgba(174,144,88,.16);pointer-events:none}
+.card.on{opacity:1;transform:none}
+.card.on .acts{pointer-events:auto}
+.card .ch{font:italic 400 17px/1 var(--serif);color:var(--gold-hi);margin:0 0 10px;display:flex;align-items:center;gap:12px}
+.card .ch::after{content:"";height:1px;width:42px;background:var(--gold)}
+.card h3{font:400 clamp(30px,3vw,40px)/1.04 var(--serif);margin:0 0 14px}
+.card p{font-size:15px;line-height:1.62;color:rgba(255,255,255,.88);margin:0 0 14px}
+.card .label{font-size:13px;line-height:1.55;color:rgba(255,255,255,.7);border-top:1px solid rgba(174,144,88,.3);padding-top:12px;margin:4px 0 0}
+.card .label i{font-family:var(--serif);font-size:15.5px;color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.facts span{font-size:12.5px;letter-spacing:.03em;padding:6px 10px;border:1px solid rgba(174,144,88,.38);color:rgba(255,255,255,.85)}
+.card .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.card .acts .btn{min-height:44px;padding:0 18px;font-size:12.5px}
+.l-low{left:max(5vw,20px);bottom:max(10vh,80px)}
+.r-low{right:max(7vw,64px);bottom:max(10vh,80px)}
+.l-mid{left:max(5vw,20px);top:50%;transform:translateY(calc(-50% + 16px))}
+.l-mid.on{transform:translateY(-50%)}
+.r-mid{right:max(7vw,64px);top:50%;transform:translateY(calc(-50% + 16px))}
+.r-mid.on{transform:translateY(-50%)}
+
+.rail{position:absolute;right:max(2vw,14px);top:50%;transform:translateY(-50%);z-index:4;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;transition:opacity .6s}
+.rail button{display:flex;align-items:center;justify-content:flex-end;gap:12px;width:44px;height:36px;padding:0;background:none;border:0;position:relative}
+.rail button span{position:absolute;right:38px;white-space:nowrap;font:italic 400 16px/1 var(--serif);text-shadow:var(--shadow);opacity:0;transform:translateX(6px);transition:opacity .3s,transform .3s;pointer-events:none}
+.rail button:hover span,.rail button:focus-visible span{opacity:1;transform:none}
+.rail button i{width:7px;height:7px;border:1px solid rgba(255,255,255,.75);transform:rotate(45deg);margin-right:12px;transition:background .3s,border-color .3s,width .3s,height .3s;box-shadow:0 0 8px rgba(0,0,0,.6)}
+.rail button.on i{background:var(--gold-hi);border-color:var(--gold-hi);width:9px;height:9px;margin-right:11px}
+.rail button.past i{border-color:var(--gold)}
+
+.dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:16px;transition:opacity .5s}
+.tour{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.3);background:rgba(10,10,8,.5);font-size:12.5px;letter-spacing:.06em;text-shadow:var(--shadow)}
+.tour:hover{border-color:var(--gold)}
+.tour.step{background:var(--gold);color:#14130f;border-color:var(--gold);text-shadow:none;font-weight:500}
+.tour.step:hover{background:var(--gold-hi)}
+.tour.step.hide{display:none}
+.tour svg{width:14px;height:14px}
+.cue{font:italic 400 16px/1 var(--serif);text-shadow:var(--shadow);color:rgba(255,255,255,.85);display:flex;align-items:center;gap:10px;transition:opacity .5s}
+.cue i{width:1px;height:28px;background:linear-gradient(var(--gold-hi),transparent);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.hide{opacity:0;pointer-events:none}
+.wait{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:9px 16px;background:rgba(14,14,11,.7);border:1px solid rgba(174,144,88,.45);font:italic 400 15px/1 var(--serif);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s}
+.wait.on{opacity:1;transition-delay:.35s}
+.wait i{width:12px;height:12px;border:1px solid var(--gold-hi);border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- museum bands ---------- */
+.band{padding:clamp(64px,9vw,128px) max(5vw,20px)}
+.wrap{max-width:1240px;margin:0 auto}
+.eyebrow{font:italic 400 19px/1.2 var(--serif);color:var(--gold);margin:0 0 10px}
+.band h2{font:300 clamp(38px,5vw,60px)/1.04 var(--serif);margin:0 0 18px;text-wrap:balance}
+.lede{font-size:17px;color:var(--muted);max-width:640px;margin:0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px 48px;flex-wrap:wrap;margin-bottom:48px}
+.green{background:var(--green)}
+.obs{background:var(--obsidian)}
+.parch{background:var(--parch);color:#1d1b16}
+.parch .eyebrow{color:var(--crimson)}
+.parch .lede{color:#4a453b}
+
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,3.5vw,48px) clamp(20px,3vw,40px)}
+.ex article{display:flex;flex-direction:column}
+.ex figure{margin:0 0 18px;aspect-ratio:1672/941;overflow:hidden;position:relative;border:1px solid rgba(174,144,88,.35)}
+.ex figure img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
+.ex article:hover img{transform:scale(1.04)}
+.ex .tag{position:absolute;left:12px;top:12px;background:var(--gold);color:#14130f;font-size:11.5px;font-weight:600;letter-spacing:.06em;padding:5px 9px}
+.ex h3{font:400 clamp(26px,2.4vw,32px)/1.1 var(--serif);margin:0 0 6px}
+.ex .dates{font-size:13px;color:var(--gold-hi);margin:0 0 10px}
+.ex p{font-size:15px;color:var(--muted);margin:0;max-width:60ch}
+
+.coll-fig{margin:0 0 clamp(36px,5vw,64px);border:1px solid rgba(174,144,88,.35);background:#14140f}
+.coll-fig img{width:100%;height:auto;aspect-ratio:1672/941}
+.coll-fig figcaption{font:italic 400 15.5px/1.4 var(--serif);color:var(--muted);padding:12px 16px 13px}
+.coll{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,72px);align-items:start}
+.coll h2{margin:0}
+.coll p i{font-family:var(--serif);font-size:1.12em;color:var(--ink)}
+@media (max-width:900px){.coll{grid-template-columns:minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:34px 0 0;border-top:1px solid rgba(174,144,88,.35);padding-top:26px}
+.stats b{display:block;font:300 clamp(36px,4vw,50px)/1 var(--serif);color:var(--gold-hi)}
+.stats span{font-size:13px;color:var(--muted)}
+.coll p{color:var(--muted);font-size:16.5px}
+
+.visit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px)}
+.visit h3{font:500 25px/1.1 var(--serif);margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid rgba(100,30,41,.35)}
+.visit dl{margin:0;display:grid;grid-template-columns:auto auto;gap:10px 18px;font-size:15px}
+.visit dt{color:#4a453b}
+.visit dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.visit p{font-size:15px;color:#3a362e;margin:0 0 12px}
+.visit .note{font-size:13.5px;color:#6a6253;font-style:italic;font-family:var(--serif);font-size:16px}
+.parch .btn{border-color:var(--crimson);background:transparent;color:var(--crimson);margin-top:10px}
+.parch .btn:hover{background:var(--crimson);color:var(--parch)}
+
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.tier{border:1px solid rgba(174,144,88,.35);padding:32px 30px;position:relative;display:flex;flex-direction:column}
+.tier.feat{background:linear-gradient(180deg,rgba(174,144,88,.12),rgba(174,144,88,.03));border-color:var(--gold)}
+.tier h3{font:400 30px/1.1 var(--serif);margin:0 0 4px}
+.tier .price{font-size:14px;color:var(--gold-hi);margin:0 0 20px}
+.tier ul{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px;font-size:14.5px;color:var(--muted)}
+.tier li{padding-left:20px;position:relative}
+.tier li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border:1px solid var(--gold);transform:rotate(45deg)}
+.tier .btn{margin-top:auto;align-self:flex-start}
+
+footer{background:#0b0b09;padding:72px max(5vw,20px) 40px;border-top:1px solid rgba(174,144,88,.25)}
+.foot{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:36px}
+.foot .mark{margin-bottom:14px}
+.foot p{font-size:14px;color:var(--muted);margin:0 0 6px}
+.foot h4{font:500 13px/1 var(--sans);letter-spacing:.06em;color:var(--gold);margin:4px 0 16px}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.foot ul a{text-decoration:none;color:var(--muted)}
+.foot ul a:hover{color:var(--ink)}
+.fine{max-width:1240px;margin:56px auto 0;padding-top:22px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:12.5px;color:rgba(246,241,231,.45)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  .nav{display:none}
+}
+@media (max-width:900px){
+  .coll,.visit,.tiers{grid-template-columns:minmax(0,1fr)}
+  .foot{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vol{display:none}
+}
+@media (max-width:640px) and (max-height:720px){.card .label{display:none}.card p{font-size:13.5px}}
+@media (max-width:640px){
+  .top{padding:12px 16px}
+  .mark b{font-size:21px}.mark span{display:none}
+  .top .btn{display:none}
+  .snd .t{display:none}
+  .rail{display:none}
+  .card{left:12px!important;right:12px!important;width:auto;top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;transform:translateY(16px)!important;padding:18px 18px 16px;background:linear-gradient(180deg,rgba(17,16,13,.86),rgba(17,16,13,.8))}
+  .card.on{transform:none!important}
+  .card .ch{font-size:15px;margin-bottom:6px}
+  .card h3{font-size:26px;margin-bottom:8px}
+  .card p{font-size:14px;line-height:1.5;margin-bottom:10px}
+  .card .label{font-size:12px;padding-top:9px}
+  .card .label i{font-size:14px}
+  .facts span{font-size:11.5px;padding:5px 8px}
+  .card .acts .btn{flex:1 1 auto}
+  .hero,.dock .cue{pointer-events:none}
+  .hero{top:auto;bottom:92px}
+  .hero h2{font-size:44px}
+  .dock{bottom:calc(14px + env(safe-area-inset-bottom));gap:10px}
+  .cue{display:none}
+  .ex{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .foot{grid-template-columns:minmax(0,1fr)}
+}
+
+/* paintbrush cursor: one image everywhere, hotspot at the bristle tip */
+*,*::before,*::after{cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEjUlEQVR4AcSUfUybRRjAn5ZSYC2fgqUwSvlwA9qNCa20o2OTgYCZSOZGpgksJFZxxjmd6B+MDFlChogKbsEw+dhkMHXGQbXG6YJAgsBAYKwU6Pgs9IN2UMraQkupLaENMEpxtuzy3nt3z/Pmfr/3LndIeMplWwVmZkbc1v/vtglMC4YYUh6fLRrsqdHpdHZGkW0RkIwNHuG2tFdXp52lt9XUvT7R13Vt2wSEw/fTe+40Xr6d/YW/RrcEt76tgVmZbJdOJ3E2SNh0BbqabrIedLR+3VxQRjDAhSoFpBXlSBCO6A8RCK85mwoIRziloiFuPNZV5vJC+stggKece/8hLtCPSYpkNBvghmqTFRjldJT8WlKROljb4YB1wMEzJAQwS3NVAeGhWSRqTJ0BbKxWFxjt67zG+vJKOp/d5CEenYDynKug0jhrkfYL9XtphyqNYGNrVYExTmfd97lFR6XN/7ga99x7H2keH0i/REs4ecIIXd1aTWCc2/VXZdaFeGUPD2OEB8dFqxmvJVWHRO4/sxq6um8VgQleT+dlZhZdNzTpZITjo8K1CRmp9ZRDiczVwPX9/yWgv9FQE7x7DwpTM/c6SmbRy3ClAlzDgnTHzzAbKDEJx9cD14+fWEA3y/eY5N0byUtKC3JTLqKW4fpzbk/whozcs3efZ8TFr4dtNH4iAdWMkMgb4nedi03dibdDg0Z/wxnOudbDBU4X53HD6bFRG8E2iv0nAZlszH1ubpw80NvbkJ+cQfDHuJjgcjQCsiuL+WRqTNhGIHOxLQuIRCLMvEzWrXg40/kN8xOiCa7fc7FaBYWsasnuCDrBHMhcfMsCKO00h339UwKnpQpd0HhjCbnDYfl6Fc4roIh9XTIl1wSbg2wW35JAd8ut4bqq837EAH8gBgSAaqoZeZpdtjSLAsj74coU2sGRQqPR5JuBzOUsCnQ23uzt7/jFH4N1Qrq4ugEGswPEQgF0/F6CLG2oWXRz8UwOIlPGzQEsxc0KKBTjPsP9bU0jnDuhj+TTSGoUBbRaLQxw+2BKJACpRAoIBEr6XGRkuyXIZnmzAry+4aLamh+j9jDe0Lx4+CAM9A2CowMKBPxJEAqkEHciZ8yLsMcPgUDoNgNYym0o0Nr4W+HV8qqUn2pr0V8VfI6yc4+a9/HxhLbWu+CEddUeSH6vP/tUUpgevmgJYCn/mIBaIaCIxeKTjX/edsQ62sMYj4u6eCEf5YSPnff1I6oJpJe6A0gHQ8tYAqWlybeSf0zgftsfNypKL3lhnNCA1Ve5cgFa/m5HlVdUayMOv82LOHCMAlYsawTk0oEUIZcVSA1Bg/MK3CCQ9GqK9M23mN/h/clksHJZI8BtZ+fbgQZBIXsBPcITPHDPwmfFxRPvZmZe3EWivmNl9vJ0JgGFQoJ/JOERl6P6VwTZG85nnxpgMKKPEHbvK9KHbPKYBECtpuq0Cw72WILSjRDNpSR+dDQyNiME676zxybklUlNAhh333r6sbwUcuIHgbRXPg7DBe//eeUbmzYmAQMF4+LLwuECxYb+dtU1AraAWprzXwAAAP//PAbF/AAAAAZJREFUAwBindlQ6RdQ5wAAAABJRU5ErkJggg==) 3 29,auto!important;cursor:-webkit-image-set(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEjUlEQVR4AcSUfUybRRjAn5ZSYC2fgqUwSvlwA9qNCa20o2OTgYCZSOZGpgksJFZxxjmd6B+MDFlChogKbsEw+dhkMHXGQbXG6YJAgsBAYKwU6Pgs9IN2UMraQkupLaENMEpxtuzy3nt3z/Pmfr/3LndIeMplWwVmZkbc1v/vtglMC4YYUh6fLRrsqdHpdHZGkW0RkIwNHuG2tFdXp52lt9XUvT7R13Vt2wSEw/fTe+40Xr6d/YW/RrcEt76tgVmZbJdOJ3E2SNh0BbqabrIedLR+3VxQRjDAhSoFpBXlSBCO6A8RCK85mwoIRziloiFuPNZV5vJC+stggKece/8hLtCPSYpkNBvghmqTFRjldJT8WlKROljb4YB1wMEzJAQwS3NVAeGhWSRqTJ0BbKxWFxjt67zG+vJKOp/d5CEenYDynKug0jhrkfYL9XtphyqNYGNrVYExTmfd97lFR6XN/7ga99x7H2keH0i/REs4ecIIXd1aTWCc2/VXZdaFeGUPD2OEB8dFqxmvJVWHRO4/sxq6um8VgQleT+dlZhZdNzTpZITjo8K1CRmp9ZRDiczVwPX9/yWgv9FQE7x7DwpTM/c6SmbRy3ClAlzDgnTHzzAbKDEJx9cD14+fWEA3y/eY5N0byUtKC3JTLqKW4fpzbk/whozcs3efZ8TFr4dtNH4iAdWMkMgb4nedi03dibdDg0Z/wxnOudbDBU4X53HD6bFRG8E2iv0nAZlszH1ubpw80NvbkJ+cQfDHuJjgcjQCsiuL+WRqTNhGIHOxLQuIRCLMvEzWrXg40/kN8xOiCa7fc7FaBYWsasnuCDrBHMhcfMsCKO00h339UwKnpQpd0HhjCbnDYfl6Fc4roIh9XTIl1wSbg2wW35JAd8ut4bqq837EAH8gBgSAaqoZeZpdtjSLAsj74coU2sGRQqPR5JuBzOUsCnQ23uzt7/jFH4N1Qrq4ugEGswPEQgF0/F6CLG2oWXRz8UwOIlPGzQEsxc0KKBTjPsP9bU0jnDuhj+TTSGoUBbRaLQxw+2BKJACpRAoIBEr6XGRkuyXIZnmzAry+4aLamh+j9jDe0Lx4+CAM9A2CowMKBPxJEAqkEHciZ8yLsMcPgUDoNgNYym0o0Nr4W+HV8qqUn2pr0V8VfI6yc4+a9/HxhLbWu+CEddUeSH6vP/tUUpgevmgJYCn/mIBaIaCIxeKTjX/edsQ62sMYj4u6eCEf5YSPnff1I6oJpJe6A0gHQ8tYAqWlybeSf0zgftsfNypKL3lhnNCA1Ve5cgFa/m5HlVdUayMOv82LOHCMAlYsawTk0oEUIZcVSA1Bg/MK3CCQ9GqK9M23mN/h/clksHJZI8BtZ+fbgQZBIXsBPcITPHDPwmfFxRPvZmZe3EWivmNl9vJ0JgGFQoJ/JOERl6P6VwTZG85nnxpgMKKPEHbvK9KHbPKYBECtpuq0Cw72WILSjRDNpSR+dDQyNiME676zxybklUlNAhh333r6sbwUcuIHgbRXPg7DBe//eeUbmzYmAQMF4+LLwuECxYb+dtU1AraAWprzXwAAAP//PAbF/AAAAAZJREFUAwBindlQ6RdQ5wAAAABJRU5ErkJggg==) 1x,url(data:image/png;base64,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) 2x) 3 29,auto!important;cursor:image-set(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEjUlEQVR4AcSUfUybRRjAn5ZSYC2fgqUwSvlwA9qNCa20o2OTgYCZSOZGpgksJFZxxjmd6B+MDFlChogKbsEw+dhkMHXGQbXG6YJAgsBAYKwU6Pgs9IN2UMraQkupLaENMEpxtuzy3nt3z/Pmfr/3LndIeMplWwVmZkbc1v/vtglMC4YYUh6fLRrsqdHpdHZGkW0RkIwNHuG2tFdXp52lt9XUvT7R13Vt2wSEw/fTe+40Xr6d/YW/RrcEt76tgVmZbJdOJ3E2SNh0BbqabrIedLR+3VxQRjDAhSoFpBXlSBCO6A8RCK85mwoIRziloiFuPNZV5vJC+stggKece/8hLtCPSYpkNBvghmqTFRjldJT8WlKROljb4YB1wMEzJAQwS3NVAeGhWSRqTJ0BbKxWFxjt67zG+vJKOp/d5CEenYDynKug0jhrkfYL9XtphyqNYGNrVYExTmfd97lFR6XN/7ga99x7H2keH0i/REs4ecIIXd1aTWCc2/VXZdaFeGUPD2OEB8dFqxmvJVWHRO4/sxq6um8VgQleT+dlZhZdNzTpZITjo8K1CRmp9ZRDiczVwPX9/yWgv9FQE7x7DwpTM/c6SmbRy3ClAlzDgnTHzzAbKDEJx9cD14+fWEA3y/eY5N0byUtKC3JTLqKW4fpzbk/whozcs3efZ8TFr4dtNH4iAdWMkMgb4nedi03dibdDg0Z/wxnOudbDBU4X53HD6bFRG8E2iv0nAZlszH1ubpw80NvbkJ+cQfDHuJjgcjQCsiuL+WRqTNhGIHOxLQuIRCLMvEzWrXg40/kN8xOiCa7fc7FaBYWsasnuCDrBHMhcfMsCKO00h339UwKnpQpd0HhjCbnDYfl6Fc4roIh9XTIl1wSbg2wW35JAd8ut4bqq837EAH8gBgSAaqoZeZpdtjSLAsj74coU2sGRQqPR5JuBzOUsCnQ23uzt7/jFH4N1Qrq4ugEGswPEQgF0/F6CLG2oWXRz8UwOIlPGzQEsxc0KKBTjPsP9bU0jnDuhj+TTSGoUBbRaLQxw+2BKJACpRAoIBEr6XGRkuyXIZnmzAry+4aLamh+j9jDe0Lx4+CAM9A2CowMKBPxJEAqkEHciZ8yLsMcPgUDoNgNYym0o0Nr4W+HV8qqUn2pr0V8VfI6yc4+a9/HxhLbWu+CEddUeSH6vP/tUUpgevmgJYCn/mIBaIaCIxeKTjX/edsQ62sMYj4u6eCEf5YSPnff1I6oJpJe6A0gHQ8tYAqWlybeSf0zgftsfNypKL3lhnNCA1Ve5cgFa/m5HlVdUayMOv82LOHCMAlYsawTk0oEUIZcVSA1Bg/MK3CCQ9GqK9M23mN/h/clksHJZI8BtZ+fbgQZBIXsBPcITPHDPwmfFxRPvZmZe3EWivmNl9vJ0JgGFQoJ/JOERl6P6VwTZG85nnxpgMKKPEHbvK9KHbPKYBECtpuq0Cw72WILSjRDNpSR+dDQyNiME676zxybklUlNAhh333r6sbwUcuIHgbRXPg7DBe//eeUbmzYmAQMF4+LLwuECxYb+dtU1AraAWprzXwAAAP//PAbF/AAAAAZJREFUAwBindlQ6RdQ5wAAAABJRU5ErkJggg==) 1x,url(data:image/png;base64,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) 2x) 3 29,auto!important}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation:none!important}
+}
+</style>
+</head>
+<body class="locked">
+<a class="skip" href="#exhibitions">Skip the experience</a>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<!-- Entry gate -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-in">
+    <svg class="crest" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+      <circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="25.5" opacity=".5"/>
+      <path d="M24 18v28h17" stroke-width="1.4"/><path d="M32 6v4M32 54v4M6 32h4M54 32h4" opacity=".7"/>
+      <path d="M38 22c3 4 3 9-1 12" opacity=".7"/>
+    </svg>
+    <h1 id="gate-title">Lacrimosa</h1>
+    <p class="est">Museum of Art · Established 1887</p>
+    <div class="rule" aria-hidden="true">◆</div>
+    <p class="pres">Beyond the Frame</p>
+    <p class="pres-sub">Step inside a world of wisdom, beauty and sovereign grandeur.<br>An immersive exhibition in seven rooms · Gallery 12</p>
+    <div class="load" aria-hidden="true"><i id="loadbar"></i></div>
+    <div class="load-txt" id="loadtxt">Preparing the galleries…</div>
+    <div class="gate-actions">
+      <button class="btn solid" id="enterSound" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        Enter with sound
+      </button>
+      <button class="link-btn" id="enterQuiet" disabled>Enter in silence</button>
+    </div>
+    <p class="credit">Accompanied by the Lacrimosa from Mozart's Requiem in D minor, K. 626</p>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="top" id="top">
+  <a class="mark" href="#journey" id="markLink" aria-label="Lacrimosa Museum of Art, return to the beginning"><b>Lacrimosa</b><span>Museum of Art</span></a>
+  <nav class="nav" aria-label="Museum">
+    <a href="#collection">Collection</a>
+    <a href="#exhibitions">Exhibitions</a>
+    <a href="#visit">Visit</a>
+    <a href="#membership">Membership</a>
+  </nav>
+  <div class="tools">
+    <button class="snd" id="snd" aria-pressed="false" aria-label="Sound off. Turn sound on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndWaves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="sndX" d="M17 9l5 6M22 9l-5 6"/></svg>
+      <span class="t" id="sndTxt">Sound off</span>
+    </button>
+    <input class="vol" id="vol" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Music volume">
+    <a class="btn" href="#visit">Plan your visit</a>
+  </div>
+</header>
+
+<main>
+<!-- The journey -->
+<section class="journey" id="journey" aria-label="Beyond the Frame, an immersive walk through the painting">
+  <div class="stage" id="stage">
+    <img class="poster" src="img/poster.jpg" alt="">
+    <div id="vids"></div>
+    <div class="shade"></div>
+    <div class="bar" id="bar"></div>
+    <div class="wait" id="wait" aria-hidden="true"><i></i>Opening the next room…</div>
+
+    <div class="hero" id="hero">
+      <p class="kicker">The Lacrimosa Museum of Art presents</p>
+      <h2>Beyond <em>the</em> Frame</h2>
+      <p>Some masterpieces are not meant merely to be observed.</p>
+    </div>
+
+    <div id="cards"></div>
+
+    <ul class="rail" id="rail" aria-label="Rooms of the exhibition"></ul>
+
+    <div class="dock" id="dock">
+      <span class="cue" id="cue"><i aria-hidden="true"></i>Scroll to step inside</span>
+      <button class="tour step" id="stepBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M11 8v6M8 11h6"/></svg>
+        <span>Step inside</span>
+      </button>
+      <button class="tour" id="tourBtn" data-tour aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="tourIco"><path d="M7 4l13 8-13 8z"/></svg>
+        <span id="tourTxt">Guided tour</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Exhibitions -->
+<section class="band obs" id="exhibitions">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="eyebrow">Exhibitions</p>
+        <h2>Now on view</h2>
+      </div>
+      <p class="lede">Beyond the Frame is only the first room. Four more of the Palazzo’s spaces are open now, each hung as it might have been when the house was still lived in.</p>
+    </div>
+    <div class="ex" id="exGrid"></div>
+  </div>
+</section>
+
+<!-- Collection -->
+<section class="band green" id="collection">
+  <div class="wrap">
+    <figure class="coll-fig">
+      <img src="img/palazzo.jpg" width="1672" height="941" loading="lazy" alt="A sunlit gallery with a carved timber ceiling and stone floor: a large gilt-framed painting of a crowned king receiving a kneeling woman in gold hangs at the centre, flanked by a Madonna and Child, a profile portrait of a young woman and a pastoral landscape with sheep, with a wooden bench in the foreground">
+      <figcaption>The Palazzo Rooms, Gallery 7 · Renaissance painting in natural light</figcaption>
+    </figure>
+    <div class="coll">
+      <div>
+        <p class="eyebrow">The Collection</p>
+        <h2>Five thousand years, sixty-four galleries</h2>
+      </div>
+      <div>
+        <p>Lacrimosa’s Renaissance paintings hang in the Palazzo Rooms, a suite of galleries rebuilt from a sixteenth-century Venetian house. The works are shown as their first owners saw them: on warm plaster walls, beneath carved timber ceilings, lit by daylight from tall windows rather than by spotlights.</p>
+        <p>At the heart of Gallery 7 hangs <i>The Homage of the Queen</i>, a monumental panel in which a woman in cloth of gold kneels before a crowned king on a palace stair. Around it hang a gold-ground Madonna and Child, a profile portrait of a young noblewoman and a pastoral landscape with shepherds. A single walnut bench invites slow looking.</p>
+        <p>Founded in 1887 by the merchant-scholar Isadora Vell, Lacrimosa began as one room of Italian panels. Today its collection spans antiquity to the present, and every gallery is free to members.</p>
+        <div class="stats">
+          <div><b>41,000</b><span>works in the collection</span></div>
+          <div><b>64</b><span>galleries across three wings</span></div>
+          <div><b>1887</b><span>year of founding</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Visit -->
+<section class="band parch" id="visit">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="eyebrow">Visit</p>
+        <h2>Plan your visit</h2>
+      </div>
+      <p class="lede">Beyond the Frame is shown in timed sessions of 25 minutes. Members and visitors under 18 enter free.</p>
+    </div>
+    <div class="visit">
+      <div>
+        <h3>Hours</h3>
+        <dl>
+          <dt>Tuesday – Sunday</dt><dd>10 am – 6 pm</dd>
+          <dt>Thursday evenings</dt><dd>until 9 pm</dd>
+          <dt>Monday</dt><dd>Closed</dd>
+        </dl>
+        <p class="note" style="margin-top:16px">Last entry to Gallery 12 is one hour before closing.</p>
+      </div>
+      <div>
+        <h3>Admission</h3>
+        <dl>
+          <dt>Adults</dt><dd>$28</dd>
+          <dt>Seniors &amp; students</dt><dd>$19</dd>
+          <dt>Under 18</dt><dd>Free</dd>
+          <dt>Members</dt><dd>Free</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Finding us</h3>
+        <p>14 Cathedral Square, in the Old Quarter of Vellmont. The main entrance faces the fountain; step-free access is on Rose Street.</p>
+        <p>Cloakroom, café and the library reading room are on the Rotunda level.</p>
+        <a class="btn" href="#membership">Become a member</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Membership -->
+<section class="band obs" id="membership">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="eyebrow">Membership</p>
+        <h2>Join the Sovereign Circle</h2>
+      </div>
+      <p class="lede">Members keep the galleries lit. In return: unlimited entry, quiet hours and an invitation behind the curtain.</p>
+    </div>
+    <div class="tiers" id="tiers"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="foot">
+    <div>
+      <a class="mark" href="#journey"><b>Lacrimosa</b><span>Museum of Art</span></a>
+      <p>14 Cathedral Square, Old Quarter, Vellmont</p>
+      <p>Open Tuesday to Sunday, 10 am – 6 pm</p>
+    </div>
+    <div><h4>Visit</h4><ul><li><a href="#visit">Hours &amp; admission</a></li><li><a href="#visit">Accessibility</a></li><li><a href="#visit">Getting here</a></li></ul></div>
+    <div><h4>Explore</h4><ul><li><a href="#exhibitions">Exhibitions</a></li><li><a href="#collection">Collection</a></li><li><a href="#journey">Beyond the Frame</a></li></ul></div>
+    <div><h4>Support</h4><ul><li><a href="#membership">Membership</a></li><li><a href="#membership">Patrons</a></li><li><a href="#membership">Gifts</a></li></ul></div>
+  </div>
+  <div class="fine">
+    <span>© 2026 Lacrimosa Museum of Art</span>
+    <span>Concept site by <a href="https://crystalcityprod.com/#websites">Crystal City Productions</a></span>
+    <span>Lacrimosa is a fictional institution. All names, works and details on this site are invented.</span>
+  </div>
+</footer>
+
+<audio id="music" src="media/lacrimosa.mp3" loop preload="auto"></audio>
+
+<script>
+{
+/* ================= CONTENT CONFIG ================= */
+const FPS = 24, FRAMES = 921;           // stitched timeline: opener 0–152, palace 153–920
+const VH_PER_FRAME = 0.9;               // scroll length of motion, in viewport-heights per frame
+const HOLD_MS = 7000;                   // guided tour pause at each room
+const DRIFT = 10;                       // frames the camera keeps drifting through while a room's placard is up
+const STOPS = [
+  {id:'gallery',  frame:0,   hold:95,  name:'The Gallery'},
+  {id:'academy',  frame:152, hold:115, name:'The Grand Academy', pos:'l-low', ch:'Room I',
+   title:'The Academy of the Sovereign',
+   body:'Musicians, astronomers and philosophers gather on a sunlit stair beneath a coffered vault. For the first time, Lacrimosa has opened one of its paintings to be entered rather than viewed.',
+   label:'<i>The Academy of the Sovereign</i>, c. 1512<br>Attributed to the Master of the Golden Throne<br>Oil on poplar panel · 214 × 386 cm · Gift of Isadora Vell, 1891'},
+  {id:'knowledge',frame:297, hold:115, name:'Chamber of Knowledge', pos:'r-mid', ch:'Room II',
+   title:'Chamber of Knowledge',
+   body:'Scholars bend over open codices and a gilded armillary sphere. Lacrimosa holds more than four thousand manuscripts, star charts and instruments; a selection is on permanent view in the Codex Rooms.',
+   facts:['4,000+ manuscripts','West Wing · Level 2']},
+  {id:'circle',   frame:465, hold:115, name:"The Philosophers' Circle", pos:'r-low', ch:'Room III',
+   title:"The Philosophers' Circle",
+   body:'Every Thursday the galleries stay open late for Conversations at Lacrimosa — talks with curators, conservators and visiting scholars, held beneath the Rotunda dome.',
+   facts:['Thursdays · 6 – 9 pm','Free with admission']},
+  {id:'passage',  frame:657, hold:115, name:'The Royal Passage', pos:'r-low', ch:'Room IV',
+   title:'The Royal Passage',
+   body:'Statues and armoured guards line the way to the throne. Its counterpart in the museum, the Hall of Guardians, is our longest gallery: 112 metres of marble and bronze spanning three millennia.',
+   facts:['Hall of Guardians','East Wing · Level 1']},
+  {id:'throne',   frame:812, hold:115, name:'The Throne Room', pos:'l-mid', ch:'Room V',
+   title:'Behind the Curtain',
+   body:'Before this exhibition, the panel spent twenty-six months in the Lacrimosa conservation studio. Removing centuries of varnish revealed the original lapis blues and the raised gold leaf of the sunburst crown.',
+   facts:['26 months of conservation','Studio tours on Saturdays']},
+  {id:'sovereign',frame:920, hold:140, name:'The Sovereign', pos:'l-low', ch:'Room VI',
+   title:'The Sovereign',
+   body:'The walk ends at the heart of the composition: a ruler crowned in light, flanked by guard and attendant. Beyond the Frame is on view in Gallery 12 through 14 June 2027.',
+   finale:true}
+];
+const EXHIBITS = [
+  {img:'processional-hall', tag:'Now on view', title:'Saints & Scholars', dates:'The Processional Hall · Through 3 May 2027',
+   text:'Along the sunlit loggia, Saint Jerome writes in his scarlet robe with his lion asleep at his feet, while an Annunciation and a bronze youth keep watch over the orange court below.',
+   alt:'A long sunlit hall with a coffered timber ceiling and tall windows onto a courtyard of orange trees; a gilt-framed painting of Saint Jerome with a lion and a skull hangs beside a bronze bust on a wooden pedestal'},
+  {img:'palazzo-exterior', tag:'Ongoing', title:'Palazzo Vell: A House Becomes a Museum', dates:'Ground floor · Free to all',
+   text:'The story of the building itself, from a merchant’s house on a quiet piazzetta to the home of Lacrimosa, told through plans, letters and the great walnut doors that still open every morning.',
+   alt:'The stone facade of a Renaissance palazzo on a cobbled piazzetta, with tall windows, a carved cornice and an arched entrance with open wooden doors'},
+  {img:'fresco-room', tag:'Newly restored', title:'Music in the Orange Garden', dates:'The Fresco Room · Through 14 June 2027',
+   text:'Beneath a painted pergola heavy with citrus, four musicians play the lute, viol, lyre and flute. The room’s frescoes return to view after two years of conservation.',
+   alt:'A vaulted room painted with frescoes of musicians playing lute, viol, lyre and flute beneath a pergola of orange trees, with a wooden bench and a sunlit window'},
+  {img:'portrait-cabinet', title:'The Portrait Cabinet', dates:'Gallery 9 · Through 30 August 2027',
+   text:'Three sitters in one small damask room: a merchant telling amber prayer beads, a lady holding a folded letter, and a young lutenist mid-song. Portraits made to be seen up close, by window light.',
+   alt:'A small room with green damask walls and wood panelling hung with three portraits: a man in fur holding amber beads, a woman holding a letter, and a young man playing a lute'}
+];
+const TIERS = [
+  {name:'Patron', price:'$95 a year', items:['Unlimited entry for one','Priority Beyond the Frame sessions','Members’ quiet hours, Sunday 9 – 10 am']},
+  {name:'Sovereign Circle', price:'$250 a year', feat:true, items:['Unlimited entry for two plus guests','Private evening viewings','Conservation studio tours','10% at the museum shop and café']},
+  {name:'Benefactor', price:'$1,200 a year', items:['All Sovereign Circle benefits','Curator-led tours of the stores','Annual dinner in the Rotunda']}
+];
+
+/* ================= RENDER STATIC CONTENT ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#cards').innerHTML = STOPS.filter(s => s.title).map(s => `
+  <article class="card ${s.pos}" id="card-${s.id}" aria-hidden="true">
+    <p class="ch">${s.ch}</p>
+    <h3>${s.title}</h3>
+    <p>${s.body}</p>
+    ${s.label ? `<p class="label">${s.label}</p>` : ''}
+    ${s.facts ? `<div class="facts">${s.facts.map(f => `<span>${f}</span>`).join('')}</div>` : ''}
+    ${s.finale ? `<div class="acts"><a class="btn solid" href="#visit">Plan your visit</a><button class="btn" data-restart>Return to the gallery</button></div>` : ''}
+  </article>`).join('');
+$('#rail').innerHTML = STOPS.map((s,i) => `<li><button data-stop="${i}" aria-label="Go to ${esc(s.name)}"><span>${esc(s.name)}</span><i></i></button></li>`).join('');
+$('#exGrid').innerHTML = EXHIBITS.map(e => `
+  <article>
+    <figure><img src="img/${e.img}.jpg" alt="${e.alt}" loading="lazy" width="1672" height="941">${e.tag ? `<span class="tag">${e.tag}</span>` : ''}</figure>
+    <h3>${e.title}</h3><p class="dates">${e.dates}</p><p>${e.text}</p>
+  </article>`).join('');
+$('#tiers').innerHTML = TIERS.map(t => `
+  <div class="tier${t.feat ? ' feat' : ''}">
+    <h3>${t.name}</h3><p class="price">${t.price}</p>
+    <ul>${t.items.map(i => `<li>${i}</li>`).join('')}</ul>
+    <a class="btn${t.feat ? ' solid' : ''}" href="#visit">Join as ${t.name}</a>
+  </div>`).join('');
+
+/* ================= ELEMENTS & STATE ================= */
+const stage = $('#stage'), journey = $('#journey'), music = $('#music');
+const waitEl = $('#wait');
+const hero = $('#hero'), bar = $('#bar'), cue = $('#cue'), top = $('#top'), live = $('#live');
+const railBtns = [...document.querySelectorAll('#rail button')];
+const cards = Object.fromEntries(STOPS.map(s => [s.id, document.getElementById('card-' + s.id)]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let segs = [], total = 0, vh = innerHeight, top0 = 0;
+let shown = 0;                 // frame currently on screen
+let entered = false, activeStop = -1, chapter = -1;
+const tour = {on:false, phase:'hold', k:0, t0:0, last:0, y:0};
+
+/* ================= VIDEO ENGINE =================
+   Moving forward, the film plays at a variable speed to catch up with the scroll (no seeking, so it stays smooth).
+   Moving backward, a reversed copy of each piece does the same. Seeking only happens on a change of direction or a big jump. */
+const mkVid = () => { const el = document.createElement('video');
+  el.muted = true; el.playsInline = true; el.setAttribute('playsinline',''); el.preload = 'auto';
+  el.setAttribute('aria-hidden','true'); el.style.opacity = 0; $('#vids').appendChild(el); return el; };
+const DESK_MB  = [[11.1,7.5],[14.7,9.3],[12.6,7.6],[11.5,7.6],[12.7,7.6],[13.6,8.3],[16.3,10.1],[15.5,9.2]];
+// Only real phones (touch-only device, small screen, held upright) get the tall crop. Desktops, laptops and tablets
+// always get the full 16:9 film, however narrow the window or panel is.
+const phone = matchMedia('(hover: none) and (pointer: coarse)').matches
+  && Math.min(screen.width, screen.height) < 600 && innerHeight > innerWidth;
+const FRAMEONLY = true;   // this copy plays the film from still frames on every screen
+const BOUNDS = [0, 115, 230, 345, 460, 575, 690, 805, 920];        // 8 pieces, 1-frame overlap, near-lossless (CRF 16)
+const MB = DESK_MB;
+const PARTS = ((phone || FRAMEONLY) ? [] : BOUNDS.slice(0, -1).map((f0, i) => ({f0, f1:BOUNDS[i+1],
+      fwd:`media/d${i+1}.mp4`, rev:`media/dr${i+1}.mp4`, mb:MB[i][0], rmb:MB[i][1]}))
+).map(p => Object.assign(p, {F:mkVid(), R:p.rev ? mkVid() : null, fReady:false, rReady:false}));
+// A light 540p preview of the whole film loads first. It opens the doors quickly and fills any stretch whose
+// 1080p piece hasn't downloaded yet, so the film never freezes; 1080p takes over seamlessly as it arrives.
+const PREV = {f0:0, f1:FRAMES - 1, F:(phone || FRAMEONLY) ? null : mkVid(), R:null, fReady:false, rReady:false, preview:true};
+const eng = PARTS.length ? {part:PREV, dir:1, el:PREV.F, pending:0, moved:0, wait:false, park:-1, parkTo:null} : null;
+function show(el){ for (const p of [PREV, ...PARTS]){ p.F.style.opacity = p.F === el ? 1 : 0; if (p.R) p.R.style.opacity = p.R === el ? 1 : 0; } }
+if (eng) show(eng.el);
+const clampF = (p, f) => Math.max(p.f0, Math.min(p.f1, f));
+const tFor = (p, dir, f) => ((dir > 0 ? f - p.f0 : p.f1 - f) + .5) / FPS;
+function fOf(){ const p = eng.part, t = eng.el.currentTime * FPS - .5; return clampF(p, eng.dir > 0 ? p.f0 + t : p.f1 - t); }
+function partAt(f, dir){ let best = null;
+  for (const p of PARTS) if (p.fReady && f >= p.f0 - .01 && f <= p.f1 + .01){ if (!best || dir > 0) best = p; }
+  return best; }
+const anyAt = (f, dir) => partAt(f, dir) || (PREV.fReady ? PREV : null);
+function onPreview(target, pos, diff, dist){       // running on the preview: chase it, and hand over to 1080p without a visible cut
+  const el = PREV.F, dir = diff > 0 ? 1 : -1, hd = partAt(clampF(PREV, pos), dir > 0 ? 1 : -1);
+  if (dist < .6){
+    if (!el.paused) el.pause();
+    if (hd) return switchTo(hd, 1, pos);
+    return;
+  }
+  if (dir > 0){
+    const rate = reduce ? 1 : Math.min(4, Math.max(.3, dist / FPS / .3));
+    if (hd && !hd.F.seeking){                      // park the 1080p copy once, ~0.6 s of travel ahead; cut to it when the preview arrives
+      if (eng.parkTo === hd && pos >= eng.park - .5 && pos <= eng.park + 8){   // arrived (or just passed): cut; 1080p catches up
+        el.pause(); show(hd.F); Object.assign(eng, {part:hd, dir:1, el:hd.F, parkTo:null, park:-1}); return;
+      }
+      if (eng.parkTo !== hd || pos > eng.park + 8){
+        const pk = Math.round(pos + Math.max(12, rate * FPS * .6));
+        if (pk <= hd.f1){ eng.parkTo = hd; eng.park = pk; hd.F.currentTime = tFor(hd, 1, pk); }
+      }
+    }
+    eng.moved = performance.now();
+    if (Math.abs(el.playbackRate - rate) > .04) el.playbackRate = rate;
+    if (el.paused && !el.ended) el.play().catch(() => { el.dataset.noplay = 1; });
+  } else {                                         // backward on the preview: it is light and keyframe-dense, so it scrubs by seeking
+    if (!el.paused) el.pause();
+    const t = tFor(PREV, 1, clampF(PREV, Math.round(pos + Math.max(diff, -6))));
+    if (!el.seeking && Math.abs(el.currentTime - t) > .5 / FPS) el.currentTime = t;
+  }
+}
+function switchTo(p, dir, f){
+  const el = dir > 0 ? p.F : p.R, token = ++eng.pending;
+  eng.el.pause();
+  const t = tFor(p, dir, clampF(p, f));
+  const done = () => { if (eng.pending !== token) return; show(el); Object.assign(eng, {part:p, dir, el, pending:0}); };
+  if (!el.seeking && Math.abs(el.currentTime - t) < .5 / FPS) return done();
+  el.addEventListener('seeked', done, {once:true});
+  setTimeout(done, 600);                         // never get stuck waiting on a seek
+  el.currentTime = t;
+}
+function nudge(target){                          // seek-scrub fallback: reversed piece still loading, or play() refused
+  const p = partAt(target, target >= fOf() ? 1 : -1) || eng.part;
+  if (p !== eng.part || eng.dir !== 1) return switchTo(p, 1, target);
+  const t = tFor(p, 1, clampF(p, Math.round(target)));
+  if (!eng.el.paused) eng.el.pause();
+  if (!eng.el.seeking && Math.abs(eng.el.currentTime - t) > .5 / FPS) eng.el.currentTime = t;
+}
+function drive(target){
+  if (eng.pending || !eng.part.fReady) return;
+  const el = eng.el, p = eng.part, pos = fOf(), diff = target - pos, dist = Math.abs(diff);
+  eng.wait = false;
+  if (p === PREV) return onPreview(target, pos, diff, dist);
+  if (dist < .6){
+    if (!el.paused){
+      if (!reduce && performance.now() - eng.moved < 450){ if (el.playbackRate !== .0625) el.playbackRate = .0625; return; }
+      el.pause();
+    }
+    const f = Math.round(pos);
+    if (eng.dir < 0){
+      // resting on a reversed frame: hand over to the full-quality forward copy as soon as it shows the same frame
+      const t = tFor(p, 1, f);
+      if (!p.F.seeking){ if (Math.abs(p.F.currentTime - t) <= .5 / FPS){ show(p.F); Object.assign(eng, {dir:1, el:p.F}); } else p.F.currentTime = t; }
+    } else if (p.rReady && !p.R.seeking){
+      // resting forward: park the reversed copy on the same frame so scrolling back starts instantly
+      const t = tFor(p, -1, f); if (Math.abs(p.R.currentTime - t) > .5 / FPS) p.R.currentTime = t;
+    }
+    return;
+  }
+  const dir = diff > 0 ? 1 : -1;
+  if (dist > 140){                              // far behind: land a little short of the target on the copy that runs the right way, then glide in
+    const land = target - dir * 30, q = anyAt(land, dir) || p;
+    return switchTo(q, dir < 0 && q.rReady ? -1 : 1, land);
+  }
+  const i = PARTS.indexOf(p);
+  const nx = PARTS[i+1], pv = PARTS[i-1];      // park the neighbour on its first frame before we need it
+  if (dir > 0 && nx && nx.fReady && pos > p.f1 - 36 && nx.F !== eng.el && !nx.F.seeking && Math.abs(nx.F.currentTime - .5 / FPS) > .25 / FPS) nx.F.currentTime = .5 / FPS;
+  if (dir < 0 && pv && pv.rReady && pos < p.f0 + 36 && pv.R !== eng.el && !pv.R.seeking && Math.abs(pv.R.currentTime - .5 / FPS) > .25 / FPS) pv.R.currentTime = .5 / FPS;
+  if (dir > 0 && target > p.f1 && pos >= p.f1 - .6){ const q = PARTS[i+1];
+    if (q && q.fReady) return switchTo(q, 1, q.f0);
+    if (PREV.fReady) return switchTo(PREV, 1, p.f1);
+    if (!el.paused) el.pause(); eng.wait = true; return; }
+  if (dir < 0 && target < p.f0 && pos <= p.f0 + .6){ const q = PARTS[i-1];
+    if (q) return q.rReady ? switchTo(q, -1, q.f1) : q.fReady ? switchTo(q, 1, target) : PREV.fReady ? switchTo(PREV, 1, p.f0) : undefined; return; }
+  if (dir !== eng.dir){
+    if (dist < 3){ if (!el.paused) el.pause(); return; }   // tiny overshoot: just stop
+    if (dir < 0 && !p.rReady) return nudge(target);
+    const o = dir > 0 ? p.F : p.R;
+    if (!o.seeking && o.readyState >= 2){        // warm copy within half a second of footage: cut to it instantly
+      const of = clampF(p, dir > 0 ? p.f0 + o.currentTime * FPS - .5 : p.f1 - (o.currentTime * FPS - .5));
+      if (Math.abs(of - pos) < 12){ el.pause(); show(o); Object.assign(eng, {dir, el:o}); return; }
+    }
+    return switchTo(p, dir, pos);
+  }
+  if (dir < 0 && !p.rReady) return nudge(target);
+  if (el.dataset.noplay) return nudge(target);
+  const CAP = phone ? 6 : 4, GAP = phone ? .2 : .3;               // phones respond faster to a swipe
+  const rate = reduce ? 1 : Math.min(CAP, Math.max(.3, dist / FPS / GAP));
+  eng.moved = performance.now();
+  if (Math.abs(el.playbackRate - rate) > .04) el.playbackRate = rate;
+  if (el.paused && !el.ended) el.play().catch(() => { el.dataset.noplay = 1; });
+}
+function unlock(){                               // any tap lets refused videos play again
+  for (const p of [PREV, ...PARTS]) for (const el of [p.F, p.R]) if (el && el.dataset.noplay && el.readyState >= 2)
+    el.play().then(() => { el.pause(); delete el.dataset.noplay; }).catch(()=>{});
+}
+['touchend','click'].forEach(ev => addEventListener(ev, unlock, {passive:true}));
+
+/* ================= PHONE FRAME ENGINE =================
+   On phones the film is a sequence of still frames drawn to a canvas. Every frame is available instantly in both
+   directions, so the picture follows the finger 1:1, with no seeking and no playback-speed tricks. */
+const SEQ = (phone || FRAMEONLY) ? {blobs:[], bmp:new Map(), busy:new Set(), shown:0, drawn:-1, wait:false} : null;
+let cv = null, cx = null;
+function sizeCanvas(){
+  if (!cv) return;
+  const d = Math.min(devicePixelRatio || 1, 3);
+  const w = Math.round(stage.clientWidth * d), h = Math.round(stage.clientHeight * d);
+  if (w === cv.width && h === cv.height) return;
+  cv.width = w; cv.height = h;
+  cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; SEQ.drawn = -1;
+}
+if (SEQ){
+  cv = document.createElement('canvas'); cv.setAttribute('aria-hidden','true');
+  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+  $('#vids').appendChild(cv); cx = cv.getContext('2d', {alpha:false});
+  sizeCanvas(); addEventListener('resize', sizeCanvas);
+}
+const SHEET = 4, SHEETS = Math.ceil(FRAMES / SHEET);    // frames are stored as strips of 4 stacked 720×1080 images
+function decode(f){
+  const q = Math.floor(f / SHEET);
+  if (f < 0 || f >= FRAMES || SEQ.bmp.has(q) || SEQ.busy.has(q) || !SEQ.blobs[q] || SEQ.busy.size > 3) return;
+  SEQ.busy.add(q);
+  createImageBitmap(SEQ.blobs[q]).then(b => { SEQ.busy.delete(q); SEQ.bmp.set(q, b); evict(); }, () => SEQ.busy.delete(q));
+}
+function evict(){                                // keep ~9 decoded strips (36 frames), favouring those ahead of the direction of travel
+  if (SEQ.bmp.size <= 11) return;
+  const c = SEQ.shown / SHEET, d = SEQ.dir || 1, keep = Math.floor(SEQ.drawn / SHEET);
+  const cost = k => Math.abs(k + .5 - c) * ((k + .5 - c) * d < 0 ? 2.5 : 1);
+  const far = [...SEQ.bmp.keys()].filter(k => k !== keep).sort((a, b) => cost(b) - cost(a));
+  while (SEQ.bmp.size > 9 && far.length){ const k = far.shift(), b = SEQ.bmp.get(k); if (b.close) b.close(); SEQ.bmp.delete(k); }
+}
+const hasF = f => f >= 0 && f < FRAMES && SEQ.bmp.has(Math.floor(f / SHEET));
+let __bg = null, __bx = null;
+function drawFr(img, sx, sy, sw, sh){            // phones: fill the screen; wide screens: the tall frame centred on a soft wash of itself
+  const W = cv.width, H = cv.height;
+  if (phone || W / H <= (sw / sh) * 1.2){ const sc = Math.max(W / sw, H / sh), w = sw * sc, h = sh * sc; cx.drawImage(img, sx, sy, sw, sh, (W - w) / 2, (H - h) / 2, w, h); return; }
+  if (!__bg){ __bg = document.createElement('canvas'); __bg.width = 24; __bg.height = 14; __bx = __bg.getContext('2d'); }
+  __bx.drawImage(img, sx, sy + sh * .25, sw, sh * .5, 0, 0, 24, 14);
+  cx.drawImage(__bg, 0, 0, 24, 14, -W * .04, -H * .04, W * 1.08, H * 1.08);
+  cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillRect(0, 0, W, H);
+  const sc = H / sh, w = sw * sc, x = (W - w) / 2; cx.drawImage(img, sx, sy, sw, sh, x, 0, w, H);
+  const g = cx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.08, 'rgba(0,0,0,0)'); g.addColorStop(.92, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  cx.fillStyle = g; cx.fillRect(x, 0, w, H);
+}
+let PV = null;                                   // phones: a tall 480×720 preview, used for any frame not downloaded yet
+const PVW = 480, PVH = 720, PVX = 0;
+function previewPaint(f){
+  const t = (f + .5) / FPS;
+  if (PV.seeking) return;
+  const at = Math.round(PV.currentTime * FPS - .5);
+  if (SEQ.drawn !== -2 - at){                      // show the frame the last seek landed on, then go after the next one
+    drawFr(PV, PVX, 0, PVW, PVH);
+    SEQ.drawn = -2 - at;
+  }
+  if (Math.abs(PV.currentTime - t) > .5 / FPS) PV.currentTime = t;
+  if (!stage.classList.contains('ready')) stage.classList.add('ready');
+}
+function paint(f){                               // the exact frame if decoded; else a neighbour; else the preview; else the nearest decoded
+  let k = hasF(f) ? f : -1;
+  for (let d = 1; k < 0 && d <= 2; d++){ if (hasF(f - d)) k = f - d; else if (hasF(f + d)) k = f + d; }
+  if (k < 0 && PV && PV.readyState >= 2) return previewPaint(f);
+  for (let d = 3; k < 0 && d < FRAMES; d++){ if (hasF(f - d)) k = f - d; else if (hasF(f + d)) k = f + d; }
+  if (k < 0 || k === SEQ.drawn) return;
+  const b = SEQ.bmp.get(Math.floor(k / SHEET)), sy = (k % SHEET) * 1080;
+  drawFr(b, 0, sy, 720, 1080);
+  SEQ.drawn = k;
+  if (!stage.classList.contains('ready')) stage.classList.add('ready');
+}
+function seqDrive(target){
+  const prev = SEQ.shown;
+  SEQ.shown = reduce ? target : prev + (target - prev) * .38;   // eases out in ~0.15 s, so swipes feel weighted but direct
+  if (Math.abs(target - SEQ.shown) < .05) SEQ.shown = target;
+  const f = Math.max(0, Math.min(FRAMES - 1, Math.round(SEQ.shown)));
+  const dir = target >= prev ? 1 : -1; SEQ.dir = dir;
+  decode(f);
+  // read ahead in the direction of travel, all the way to where the finger already is, plus a margin
+  const t = Math.max(0, Math.min(FRAMES - 1, Math.round(target))), end = t + dir * 10;
+  for (let k = f + dir; dir > 0 ? k <= end : k >= end; k += dir) decode(k);
+  for (let k = 1; k <= 3; k++) decode(f - dir * k);
+  SEQ.wait = !SEQ.blobs[Math.floor(f / SHEET)];
+  if (f !== SEQ.drawn) paint(f);
+  return SEQ.shown;
+}
+async function loadSeq(){
+  // the light preview opens the doors, so every frame is on hand from the start; the full frames then stream in
+  // behind it, five strips at a time, starting just behind wherever the visitor is
+  PV = mkVid();
+  await fetchVid('media/preview-phone.mp4', PV, 6.3, bump);
+  PV.currentTime = .5 / FPS;
+  bump(1); $('#enterSound').disabled = false; $('#enterQuiet').disabled = false; $('#enterSound').focus({preventScroll:true});
+  const CONC = 5, asked = new Uint8Array(SHEETS);
+  const pick = () => {
+    const c = Math.max(0, Math.floor(SEQ.shown / SHEET) - 1);
+    for (let q = c; q < SHEETS; q++) if (!asked[q]) return q;
+    for (let q = 0; q < c; q++) if (!asked[q]) return q;
+    return -1;
+  };
+  const one = async q => {
+    try { const r = await fetch(`media/ps/s${String(q).padStart(3, '0')}.webp`); if (r.ok) SEQ.blobs[q] = await r.blob(); } catch(_){}
+    if (q === 0) decode(0);
+  };
+  const worker = async () => { for (;;){ const q = pick(); if (q < 0) return; asked[q] = 1; await one(q); } };
+  await Promise.all(Array.from({length: CONC}, worker));
+}
+
+/* ================= TIMELINE ================= */
+function layout(){
+  vh = stage.clientHeight || innerHeight;
+  segs = []; let y = 0;
+  // At each room the camera slows to a gentle drift (it never stops dead) while the placard is up.
+  // The last room has no film after it, so there the camera eases through the final frames as it arrives instead.
+  const last = STOPS.length - 1;
+  STOPS.forEach((s,i) => {
+    const n = STOPS[i+1];
+    const fa = i === last ? s.frame - DRIFT : s.frame, fb = i === last ? s.frame : s.frame + DRIFT;
+    const h = s.hold * (phone ? (i ? .4 : .3) : (i ? .42 : .5)) * vh / 100;
+    segs.push({type:'hold', i, y0:y, y1:y+h, f:s.frame, fa, fb}); y += h;
+    if (n){ const end = i + 1 === last ? n.frame - DRIFT : n.frame;
+      const len = (end - fb) * (phone ? .5 : VH_PER_FRAME) * vh / 100;   // phones: a swipe moves the film further
+      segs.push({type:'play', i, y0:y, y1:y+len, fa:fb, fb:end}); y += len; }
+  });
+  total = y;
+  journey.style.height = (total + vh) + 'px';
+  top0 = journey.getBoundingClientRect().top + scrollY;
+}
+function state(y){
+  y = Math.max(0, Math.min(total - 0.5, y));
+  for (const s of segs){
+    if (y < s.y1){
+      const p = (y - s.y0) / (s.y1 - s.y0);
+      if (s.type === 'hold') return {frame:s.fa + (s.fb - s.fa) * p, stop:s.i};
+      return {frame:s.fa + (s.fb - s.fa) * p, stop:-1};
+    }
+  }
+  const last = segs[segs.length-1]; return {frame:last.f, stop:last.i};
+}
+const holdSeg = i => segs.find(s => s.type === 'hold' && s.i === i);
+const playSeg = i => segs.find(s => s.type === 'play' && s.i === i);
+const yForStop = i => top0 + holdSeg(i).y0 + (i === 0 ? 0 : holdSeg(i).y1 - holdSeg(i).y0) * .3;
+
+/* ================= RENDER LOOP ================= */
+function frame(){
+  if (tour.on) runTour();
+  const y = tour.on ? tour.y : scrollY - top0;
+  const st = state(y);
+  if (SEQ) shown = seqDrive(st.frame);
+  else { if (entered) drive(st.frame); shown = fOf(); }
+
+  bar.style.transform = `scaleX(${Math.min(1, shown / (FRAMES - 1))})`;
+  waitEl.classList.toggle('on', SEQ ? SEQ.wait : eng.wait);
+  hero.classList.toggle('off', st.stop !== 0);
+  cue.classList.toggle('hide', y > vh * .2);
+  stepBtn.classList.toggle('hide', st.stop !== 0);
+
+  if (st.stop !== activeStop){
+    const old = activeStop > 0 && cards[STOPS[activeStop].id];
+    if (old){ old.classList.remove('on'); old.setAttribute('aria-hidden','true'); }
+    activeStop = st.stop;
+    const nu = activeStop > 0 && cards[STOPS[activeStop].id];
+    if (nu){ nu.classList.add('on'); nu.setAttribute('aria-hidden','false'); }
+    if (activeStop >= 0) live.textContent = STOPS[activeStop].name;
+  }
+  let c = 0; STOPS.forEach((s,i) => { if (shown >= s.frame - .6) c = i; });
+  if (c !== chapter){ chapter = c; railBtns.forEach((b,i) => { b.classList.toggle('on', i === c); b.classList.toggle('past', i < c); }); }
+
+  top.classList.toggle('solid', scrollY > top0 + total);
+  requestAnimationFrame(frame);
+}
+
+/* ================= GUIDED TOUR =================
+   The tour simply scrolls the page at the film's natural pace; the video engine follows. */
+const tourBtns = document.querySelectorAll('[data-tour]');
+const stepBtn = $('#stepBtn');
+stepBtn.addEventListener('click', e => {        // zoom into the painting, stopping in the first room
+  e.stopPropagation(); stopTour();
+  const hs = holdSeg(1); scrollTo({top: top0 + hs.y0 + (hs.y1 - hs.y0) * .3, behavior: reduce ? 'auto' : 'smooth'});
+});
+function setTourUI(){
+  $('#tourTxt').textContent = tour.on ? 'Pause tour' : 'Guided tour';
+  $('#tourIco').innerHTML = tour.on ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M7 4l13 8-13 8z"/>';
+  $('#tourBtn').setAttribute('aria-pressed', tour.on);
+}
+function startTour(){
+  let y = scrollY - top0;
+  if (y >= total - 2 || y < 0){ scrollTo(0, top0); y = 0; }
+  const st = state(y), now = performance.now();
+  Object.assign(tour, {on:true, last:now, y, sy:scrollY, syncK:-1});
+  if (st.stop >= 0){ tour.k = st.stop; tour.phase = 'hold'; tour.t0 = now - (st.stop === 0 ? HOLD_MS * .55 : 0); }
+  else { tour.k = segs.find(s => s.type === 'play' && y >= s.y0 && y < s.y1).i; tour.phase = 'play'; }
+  setTourUI();
+}
+function stopTour(){ if (!tour.on) return; const y = Math.round(top0 + tour.y); tour.on = false; if (Math.abs(y - scrollY) >= 1) scrollTo(0, y); setTourUI(); }
+function runTour(){
+  const now = performance.now(), dt = Math.min(.1, (now - tour.last) / 1000); tour.last = now;
+  if (tour.phase === 'play'){
+    const ps = playSeg(tour.k);
+    tour.y += (ps.y1 - ps.y0) / (ps.fb - ps.fa) * FPS * dt;
+    if (tour.y >= ps.y1){ tour.k++; tour.phase = 'hold'; tour.t0 = now; tour.y = holdSeg(tour.k).y0 + 2; }
+  } else {
+    const hs = holdSeg(tour.k), len = hs.y1 - hs.y0, el = (now - tour.t0) / HOLD_MS;
+    if (tour.k === STOPS.length - 1){ tour.y = hs.y0 + len * .4; stopTour(); return; }
+    // hold perfectly still while the placard reads; drift through the room only in the last 0.9 s
+    const lead = Math.max(0, Math.min(1, (el * HOLD_MS - (HOLD_MS - 900)) / 900));
+    tour.y = hs.y0 + 2 + (len - 6) * (lead * lead * (3 - 2 * lead));
+    if (el >= 1){ tour.phase = 'play'; tour.y = playSeg(tour.k).y0; }
+  }
+  // The film follows the tour's own clock; the page is only moved to match when it is standing still in a room
+  // (and on stopping), so the browser is not asked to scroll every frame.
+  if (tour.phase === 'hold' && tour.syncK !== tour.k) syncTour();
+}
+function syncTour(){
+  tour.syncK = tour.k;
+  const ty = Math.round(top0 + tour.y); tour.sy = ty;
+  if (Math.abs(ty - scrollY) >= 1) scrollTo(0, ty);
+}
+tourBtns.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); tour.on ? stopTour() : startTour(); }));
+addEventListener('wheel', () => stopTour(), {passive:true});
+addEventListener('scroll', () => { if (tour.on && Math.abs(scrollY - tour.sy) > 3) tour.on = false, setTourUI(); }, {passive:true});
+let tY = 0;                                      // a tap or the tour button must not stop it; only a real swipe does
+addEventListener('touchstart', e => { tY = e.touches[0].clientY; if (tour.on){ const y = Math.round(top0 + tour.y); tour.sy = y; if (Math.abs(y - scrollY) >= 1) scrollTo(0, y); } }, {passive:true});
+addEventListener('touchmove', e => { if (Math.abs(e.touches[0].clientY - tY) > 8) stopTour(); }, {passive:true});
+addEventListener('keydown', e => { if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key) && e.target === document.body) stopTour(); });
+
+/* ================= SMOOTH WHEEL (desktop) ================= */
+if (!phone && !reduce && matchMedia('(pointer: fine)').matches){
+  let sy = 0, ty = 0, gliding = false;
+  const maxY = () => document.documentElement.scrollHeight - innerHeight;
+  const glide = () => {
+    sy += (ty - sy) * .11;
+    if (Math.abs(ty - sy) < .5){ sy = ty; gliding = false; }
+    scrollTo(0, sy);
+    if (gliding) requestAnimationFrame(glide);
+  };
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || document.body.classList.contains('locked')) return;
+    e.preventDefault();
+    if (!gliding){ sy = ty = scrollY; }          // pick up from wherever the keyboard, scrollbar or a link left the page
+    const d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    ty = Math.max(0, Math.min(maxY(), ty + d));
+    if (!gliding){ gliding = true; requestAnimationFrame(glide); }
+  }, {passive:false});
+}
+
+/* ================= NAVIGATION ================= */
+railBtns.forEach(b => b.addEventListener('click', () => { stopTour(); scrollTo({top:yForStop(+b.dataset.stop), behavior: reduce ? 'auto' : 'smooth'}); }));
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-restart]')){ stopTour(); scrollTo({top:top0, behavior: reduce ? 'auto' : 'smooth'}); }
+  const a = e.target.closest('a[href^="#"]');
+  if (a){
+    e.preventDefault(); stopTour();
+    const id = a.getAttribute('href').slice(1), el = id && document.getElementById(id);
+    if (!el || id === 'journey') scrollTo({top:top0, behavior:'smooth'});
+    else el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'});
+  }
+});
+
+/* ================= SOUND ================= */
+const snd = $('#snd'), vol = $('#vol');
+let fadeRaf = 0;
+function fadeTo(v, ms){
+  cancelAnimationFrame(fadeRaf);
+  const from = music.volume, t0 = performance.now();
+  const step = now => { const p = Math.max(0, Math.min(1, (now - t0) / ms)); music.volume = Math.max(0, Math.min(1, from + (v - from) * p));
+    if (p < 1) fadeRaf = requestAnimationFrame(step); else if (v === 0) music.pause(); };
+  fadeRaf = requestAnimationFrame(step);
+}
+function setSound(on){
+  snd.setAttribute('aria-pressed', on);
+  snd.setAttribute('aria-label', on ? 'Sound on. Turn sound off' : 'Sound off. Turn sound on');
+  $('#sndTxt').textContent = on ? 'Sound on' : 'Sound off';
+  $('#sndWaves').style.display = on ? '' : 'none'; $('#sndX').style.display = on ? 'none' : '';
+  if (on){ if (music.paused){ music.volume = 0; music.play().catch(()=>setSound(false)); } fadeTo(+vol.value, 2500); }
+  else fadeTo(0, 700);
+}
+snd.addEventListener('click', () => setSound(snd.getAttribute('aria-pressed') !== 'true'));
+vol.addEventListener('input', () => { if (snd.getAttribute('aria-pressed') === 'true'){ cancelAnimationFrame(fadeRaf); music.volume = +vol.value; } });
+setSound(false);
+
+/* ================= LOADING & ENTRY ================= */
+const bump = p => { $('#loadbar').style.transform = `scaleX(${p})`; $('#loadtxt').textContent = p < 1 ? `Preparing the galleries… ${Math.round(p*100)}%` : 'The galleries are open'; };
+async function fetchVid(src, el, mb, prog){
+  try{
+    const r = await fetch(src); if (!r.ok || !r.body) throw 0;
+    const len = +r.headers.get('content-length') || mb * 1e6;
+    const rd = r.body.getReader(), chunks = []; let got = 0;
+    for(;;){ const {done, value} = await rd.read(); if (done) break; chunks.push(value); got += value.length; if (prog) prog(Math.min(.99, got / len)); }
+    el.src = URL.createObjectURL(new Blob(chunks, {type:'video/mp4'}));
+  } catch(_){ el.src = src; }
+  el.load();
+  await new Promise(res => el.addEventListener('loadeddata', res, {once:true}));
+  if (entered) el.play().then(() => el.pause()).catch(()=>{});
+}
+async function load(){
+  if (SEQ) return loadSeq();
+  await fetchVid('media/preview.mp4', PREV.F, 13.4, bump); PREV.fReady = true;   // the light preview opens the doors
+  PREV.F.currentTime = .5 / FPS;
+  stage.classList.add('ready');
+  bump(1); $('#enterSound').disabled = false; $('#enterQuiet').disabled = false;
+  $('#enterSound').focus({preventScroll:true});
+  // then keep fetching whatever is most useful next: the pieces just ahead first, then the reversed copy
+  // of the piece the visitor is in, then everything further away
+  const todo = [...PARTS.map(p => ({p, rev:false})), ...PARTS.filter(p => p.rev).map(p => ({p, rev:true}))];
+  const score = (t, c) => { const i = PARTS.indexOf(t.p);
+    return t.rev ? 5 + Math.abs(i - c) * 2 : (i >= c ? (i - c) * 2 : 12 + (c - i) * 2); };
+  while (todo.length){
+    const c = Math.max(0, PARTS.findIndex(p => shown <= p.f1));
+    todo.sort((a, b) => score(a, c) - score(b, c));
+    const t = todo.shift();
+    if (t.rev){ await fetchVid(t.p.rev, t.p.R, t.p.rmb); t.p.rReady = true; }
+    else { await fetchVid(t.p.fwd, t.p.F, t.p.mb); t.p.fReady = true; }
+  }
+}
+function enter(withSound){
+  if (entered) return; entered = true;
+  for (const el of [PV, PREV.F, ...PARTS.flatMap(p => [p.F, p.R])]) if (el && el.readyState >= 2) el.play().then(() => el.pause()).catch(()=>{});
+  $('#gate').classList.add('gone'); document.body.classList.remove('locked');
+  layout(); scrollTo(0, top0);                   // begin in the gallery, where the film starts
+  $('#gate').setAttribute('aria-hidden','true');
+  if (withSound) setSound(true);
+  setTimeout(() => $('#gate').remove(), 1800);
+}
+$('#enterSound').addEventListener('click', () => enter(true));
+$('#enterQuiet').addEventListener('click', () => enter(false));
+
+let lastW = innerWidth, lastH = 0;
+addEventListener('resize', () => { const h = stage.clientHeight; if (innerWidth !== lastW || h !== lastH){ lastW = innerWidth; lastH = h; layout(); } });
+addEventListener('orientationchange', () => setTimeout(layout, 300));
+try { history.scrollRestoration = 'manual'; } catch(_){}
+if (location.hash){ try { history.replaceState(null, '', location.pathname + location.search); } catch(_){} }
+addEventListener('pageshow', () => { if (!entered) scrollTo(0, 0); });
+addEventListener('load', () => { if (!entered) scrollTo(0, 0); });
+layout(); scrollTo(0, 0); load(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

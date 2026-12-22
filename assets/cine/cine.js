@@ -153,16 +153,21 @@
   }
 
   /* one loader, few requests at a time, always picking the most useful frame next */
-  var first = [], rest = [], inflight = 0, MAX = 8, started = false;
+  var first = [], rest = [], inflight = 0, started = false;
   function take(list) {
     while (list.length) { var j = list[0]; if (j[0].imgs[j[1]]) list.shift(); else return list.shift(); }
     return null;
   }
   function pump() {
     if (!started || sec.classList.contains('is-static')) return;
-    while (inflight < MAX) {
+    while (inflight < 16) {
       var j = take(first) || (inCity && nextSharp(6)) || take(rest) || nextSharp(1e6);
       if (!j) return;
+      if (!rest.length) posters();
+      if (j[0] === city && inflight >= 8) {          // big frames: 8 at a time; small ones: 16
+        if (j[1] === 0) first.unshift(j);
+        return;
+      }
       inflight++;
       j[0].load(j[1], j[0] === city && !inCity ? 'low' : 'high').then(function () {
         inflight--;
@@ -178,7 +183,10 @@
       function add(list, seq, ids) { ids.forEach(function (i) { list.push([seq, i]); }); }
       add(first, lite, [0]); add(first, city, [0]);              // the skyline itself, light then sharp
       add(first, logo, lo.slice(0, nl)); add(first, lite, li.slice(0, nc));   // a coarse pass of the whole journey
-      add(rest, keyed, keyed.idx); add(rest, logo, lo.slice(nl)); add(rest, lite, li.slice(nc));
+      // then every other emblem frame, the rest of the light city, and the in-between emblem frames last
+      var half = Math.ceil(lo.length / 2), ko = keyed.order(), kh = Math.ceil(ko.length / 2);
+      add(rest, keyed, ko.slice(0, kh)); add(rest, logo, lo.slice(nl, half)); add(rest, lite, li.slice(nc));
+      add(rest, keyed, ko.slice(kh)); add(rest, logo, lo.slice(half));
       started = true; pump();
     });
   }
@@ -326,7 +334,7 @@
     var ts = media ? Math.min(h * 0.13, w * 0.5 / (title.length * 0.66))
                    : Math.min(h * (s.descOnSign ? 0.36 : 0.5), w * 0.86 / (title.length * 0.66));
     var inner = (!media && s.surface === 'existing') ? '<i class="sign-bg"></i>' : '';
-    if (x.video) inner += '<video class="sign-v" muted loop playsinline preload="none"' + (x.video.poster ? ' poster="' + x.video.poster + '"' : '') + ' autoplay disablepictureinpicture' + '></video>';
+    if (x.video) inner += '<video class="sign-v" muted loop playsinline preload="none"' + (x.video.poster ? ' data-poster="' + x.video.poster + '"' : '') + ' autoplay disablepictureinpicture' + '></video>';
     if (x.images) inner += '<div class="sign-ss">' + x.images.map(function (u, i) { return '<img src="' + u + '" alt="" loading="lazy"' + (i ? '' : ' class="on"') + '>'; }).join('') + '</div>';
     if (media) inner += '<i class="sign-shade"></i><i class="sign-edge"></i>';
     inner += '<div class="sign-in" style="padding:0 ' + Math.round(w * 0.07) + 'px">' +
@@ -341,6 +349,10 @@
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSign(g); } });
     return g;
   });
+
+  /* sign posters wait until the film is in (or the sign is coming up) */
+  function poster1(v) { if (v && v.dataset.poster) { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); } }
+  function posters() { signs.forEach(function (g) { poster1(g.vid); }); }
 
   /* ---------- pop-up ----------------------------------------------------- */
   var modal = document.createElement('div');
@@ -553,6 +565,7 @@
       var hot = v > 0.6;
       if (hot !== g.hot) { g.hot = hot; g.el.classList.toggle('on-hot', hot); g.el.tabIndex = hot ? 0 : -1; }
       if (g.vid) {
+        poster1(g.vid);
         if (v > 0.15) {
           if (!g.vid.getAttribute('src')) { g.vid.src = (phone && g.x.video.loopM) || g.x.video.loop || g.x.video.src; g.vid.addEventListener('loadedmetadata', function () { try { g.vid.currentTime = g.x.video.start || 0; } catch (e) {} }, { once: true }); }
           if (g.vid.paused) { var pr = g.vid.play(); if (pr && pr.catch) pr.catch(function () {}); }

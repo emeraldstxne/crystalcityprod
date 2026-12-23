@@ -975,24 +975,6 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
 </script>
 <audio id="ccAudio" src="assets/audio/ambient.m4a" preload="none" playsinline></audio>
 <script>
-/* phones: the music (1.4 MB) waits until the city film is in. The tap starts a silent clip, which keeps the
-   phone's permission to play sound; the real track takes over by itself. */
-(function(){
-  if(!window.__film) return;
-  var a=document.getElementById("ccAudio"), real=a.src, n=800, s="RIFF"+le(36+n,4)+"WAVEfmt "+le(16,4)+le(1,2)+le(1,2)+le(8000,4)+le(8000,4)+le(1,2)+le(8,2)+"data"+le(n,4);
-  function le(v,k){ var o=""; while(k--){ o+=String.fromCharCode(v&255); v>>=8; } return o; }
-  for(var i=0;i<n;i++) s+=String.fromCharCode(128);
-  a.src="data:audio/wav;base64,"+btoa(s); a.loop=true;
-  setTimeout(function(){ if(!window.__filmDone) window.dispatchEvent(new Event("ccfilm")); },30000);   /* whatever happens, the music comes */
-  window.addEventListener("ccfilm",function f(){
-    window.removeEventListener("ccfilm",f);
-    var on=!a.paused; a.loop=false; a.src=real;
-    if(!on) return;
-    var p=a.play(); if(p&&p.catch) p.catch(function(){ document.addEventListener("touchend",function t(){ document.removeEventListener("touchend",t); a.play().catch(function(){}); }); });
-  });
-})();
-</script>
-<script>
 /* show the entry screen before anything else loads; a tap that lands before the rest of the page is ready is kept */
 (function(){
   var g=document.getElementById("ccGate"), seen=false;

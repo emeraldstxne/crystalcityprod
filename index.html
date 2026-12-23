@@ -870,6 +870,21 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
 .r-card,.w-frame,.qf,.faq,.faq details,.c-grid,.kind-grid,.kind-grid div,.grp-label,.spec-note,.w-cap{border-color:var(--champagne-line)}
   /* keep the sound button from covering the phone "Get a quote" bar */
   @media (max-width:760px){ body:has(.cc-qbar.on) #ccSound{bottom:calc(76px + env(safe-area-inset-bottom)) !important} }
+
+/* ============================================================
+   3D — the Crystal (interactive logo)
+   ============================================================ */
+#work .sec-head{grid-template-columns:1fr minmax(0,300px) 1fr; align-items:center}
+.crystal-stage{position:relative; height:clamp(250px,24vw,330px); touch-action:pan-y; cursor:grab; -webkit-tap-highlight-color:transparent; outline:none}
+.crystal-stage.drag{cursor:grabbing}
+.crystal-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.crystal-stage .hint{position:absolute; left:0; right:0; bottom:6px; text-align:center; font-size:9.5px; letter-spacing:.32em; text-transform:uppercase; color:var(--mute-2); pointer-events:none; transition:opacity .8s var(--ease)}
+.crystal-stage.used .hint{opacity:0}
+.crystal-stage:focus-visible{outline:1px solid var(--gold); outline-offset:6px}
+@media (max-width:860px){
+  #work .sec-head{grid-template-columns:1fr}
+  .crystal-stage{order:-1; height:220px; margin:-10px 0 -6px}
+}
 </style>
 <script type="application/ld+json">
 {
@@ -1074,6 +1089,7 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
         <span class="eyebrow">Selected Work</span>
         <h2>Proof, not promises.</h2>
       </div>
+      <div class="crystal-stage" id="crystal" tabindex="0" role="img" aria-label="The Crystal City mark in 3D. Drag to turn it, tap to flip it."><canvas aria-hidden="true"></canvas><span class="hint">Drag to turn</span></div>
       <p class="lede">A feature documentary trailer, brand films, creator reels and community work. Tap a frame to watch.</p>
     </div>
     <div class="work-grid" id="workGrid"></div>
@@ -2226,6 +2242,116 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   g.querySelector(".g-quiet").addEventListener("click",function(e){ e.stopPropagation(); enter(false); });
   window.__ccGateReady=true;
   if(window.__ccTap) enter(window.__ccTap==="sound");
+})();
+</script>
+<script>
+/* ============================================================
+   4) 3D — the Crystal: the logo mark as a turning gold crystal.
+   Drag or swipe to spin it, tap to flip it, the light follows you.
+   ============================================================ */
+(function(){
+  var stage = document.getElementById('crystal');
+  if(!stage) return;
+  var cv = stage.querySelector('canvas'), g = cv.getContext('2d');
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* outline of the logo mark (traced from logo-transparent.png), centred */
+  var CX = 622, CY = 512, S = 1/150, D = .21;
+  var shardTop  = [[598,366],[512,488],[598,600]];
+  var shardLow  = [[512,488],[512,672],[598,778],[598,600]];
+  var P = [], F = [];
+  function vtx(x,y,z){ P.push([(x-CX)*S, (CY-y)*S, z]); return P.length-1; }
+  /* a prism from one outline; `lift` pushes chosen front points forward to cut facets */
+  function prism(poly, lift){
+    var n = poly.length, fr = [], bk = [];
+    poly.forEach(function(p,i){ var l = lift ? lift(i) : 0; fr.push(vtx(p[0],p[1], D + l)); bk.push(vtx(p[0],p[1], -D - l)); });
+    F.push({v:fr, k:'face'}); F.push({v:bk.slice().reverse(), k:'face'});
+    for(var i=0;i<n;i++){ var j=(i+1)%n; F.push({v:[fr[j],fr[i],bk[i],bk[j]], k:'side'}); }
+  }
+  prism(shardTop, function(i){ return i===0 ? -.05 : .07; });
+  prism(shardLow, function(i){ return (i===0||i===3) ? .07 : -.05; });
+  /* tower: split into a lit left facet and a shaded right facet along its spine */
+  var spineTop = [634,228], spineLow = [660,790];
+  var towerL = [[618,346],[626,346],[628,298],spineTop,[662,560],spineLow,[620,796]];
+  var towerR = [spineTop,[640,298],[642,346],[650,376],[681,392],[681,464],[708,464],[708,554],[733,577],[733,670],spineLow,[662,560]];
+  function facetSet(poly, spineIdx){ return function(i){ return spineIdx.indexOf(i) > -1 ? .09 : -.03; }; }
+  prism(towerL, facetSet(towerL, [3,4,5]));
+  prism(towerR, facetSet(towerR, [0,10,11]));
+
+  var yaw = -.5, pitch = .12, vy = .0035, vp = 0, tgtPitch = .12, light = [-.45,.55,.7], hover = false, flip = 0, visible = true, last = 0;
+  var ring0 = 0, drag = null, used = false, W = 0, H = 0, dpr = 1;
+  function size(){ var r = stage.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio||1); W = r.width; H = r.height; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  function norm(v){ var l = Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; }
+  function draw(){
+    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    var cy = Math.cos(yaw + flip), sy = Math.sin(yaw + flip), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var sc = Math.min(W/3.5, H*.9/4.2), ox = W/2, oy = H*.47;
+    var R = P.map(function(p){ var x = p[0]*cy + p[2]*sy, z = -p[0]*sy + p[2]*cy, y = p[1]*cp - z*sp; z = p[1]*sp + z*cp; return [x,y,z]; });
+    var Q = R.map(function(p){ var f = 5.2/(5.2 - p[2]); return [ox + p[0]*f*sc, oy - p[1]*f*sc, p[2]]; });
+    /* floor glow */
+    var fl = g.createRadialGradient(ox, oy + sc*1.9, 0, ox, oy + sc*1.9, sc*1.5);
+    fl.addColorStop(0,'rgba(233,188,83,.28)'); fl.addColorStop(1,'rgba(233,188,83,0)');
+    g.save(); g.translate(ox, oy + sc*1.9); g.scale(1,.18); g.translate(-ox, -(oy + sc*1.9)); g.fillStyle = fl; g.beginPath(); g.arc(ox, oy + sc*1.9, sc*1.5, 0, 7); g.fill(); g.restore();
+    var ring = [], RN = 96, rr = 1.55, tilt = .38, spin = ring0;
+    for(var i=0;i<=RN;i++){ var a = i/RN*Math.PI*2, x = Math.cos(a)*rr, z = Math.sin(a)*rr, y = -.15;
+      var y2 = y*Math.cos(tilt) - z*Math.sin(tilt), z2 = y*Math.sin(tilt) + z*Math.cos(tilt);
+      var x3 = x*cy + z2*sy, z3 = -x*sy + z2*cy, y3 = y2*cp - z3*sp; z3 = y2*sp + z3*cp; var f = 5.2/(5.2 - z3); ring.push([ox + x3*f*sc, oy - y3*f*sc, z3, a]); }
+    function drawRing(front){
+      g.lineWidth = 1; g.strokeStyle = 'rgba(233,188,83,' + (front ? .5 : .2) + ')'; g.beginPath(); var on = false;
+      ring.forEach(function(q){ if((q[2] >= 0) === front){ on ? g.lineTo(q[0],q[1]) : g.moveTo(q[0],q[1]); on = true; } else on = false; }); g.stroke();
+      [0, 2.1, 4.2].forEach(function(off, k){ var a = ((spin + off) % (Math.PI*2) + Math.PI*2) % (Math.PI*2), q = ring[Math.round(a/(Math.PI*2)*RN)];
+        if((q[2] >= 0) !== front) return; var gl = g.createRadialGradient(q[0],q[1],0,q[0],q[1],k ? 7 : 11);
+        gl.addColorStop(0,'rgba(255,240,190,.95)'); gl.addColorStop(1,'rgba(255,217,120,0)'); g.fillStyle = gl; g.beginPath(); g.arc(q[0],q[1],k ? 7 : 11,0,7); g.fill(); });
+    }
+    drawRing(false);
+    var L = norm(light), V = [0,0,1], Hh = norm([L[0]+V[0],L[1]+V[1],L[2]+V[2]]);
+    var list = F.map(function(f){
+      var a = R[f.v[0]], b = R[f.v[1]], c = R[f.v[2]];
+      var n = norm([(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]), (b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]), (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])]);
+      var z = 0; f.v.forEach(function(i){ z += R[i][2]; }); return {f:f, n:n, z:z/f.v.length};
+    }).sort(function(a,b){ return a.z - b.z; });
+    list.forEach(function(o){
+      var n = o.n, front = n[2] > 0, dif = Math.max(0, n[0]*L[0]+n[1]*L[1]+n[2]*L[2]), spec = Math.pow(Math.max(0, n[0]*Hh[0]+n[1]*Hh[1]+n[2]*Hh[2]), 28);
+      var k = .18 + dif*.82, r = Math.min(255, 70 + 180*k + 255*spec), gg = Math.min(255, 46 + 140*k + 230*spec), bb = Math.min(255, 12 + 52*k + 160*spec);
+      g.beginPath(); o.f.v.forEach(function(i,j){ var q = Q[i]; j ? g.lineTo(q[0],q[1]) : g.moveTo(q[0],q[1]); }); g.closePath();
+      g.fillStyle = 'rgba(' + (r|0) + ',' + (gg|0) + ',' + (bb|0) + ',' + (front ? (o.f.k==='side' ? .92 : .8) : .22) + ')'; g.fill();
+      g.lineWidth = front ? 1.1 : .6; g.strokeStyle = front ? 'rgba(255,226,150,' + (.35 + spec*.65) + ')' : 'rgba(233,188,83,.18)'; g.stroke();
+    });
+    drawRing(true);
+  }
+  function frame(t){
+    var dt = Math.min(50, t - (last||t)); last = t;
+    if(!drag){
+      if(!still) vy += ((hover ? .0012 : .0042) - vy) * .02;
+      yaw += vy * dt/16; vp *= .9; pitch += vp * dt/16 + (tgtPitch - pitch) * .04;
+    }
+    if(!still) ring0 += dt*.0006;
+    if(flip){ flip *= .9; if(Math.abs(flip) < .002) flip = 0; }
+    draw();
+    if(visible && !document.hidden && (!still || drag || flip)) requestAnimationFrame(frame); else last = 0;
+  }
+  function wake(){ if(!last) requestAnimationFrame(frame); }
+  function mark(){ if(!used){ used = true; stage.classList.add('used'); } }
+  stage.addEventListener('pointerdown', function(e){ drag = {x:e.clientX, y:e.clientY, t:performance.now(), moved:0}; stage.setPointerCapture(e.pointerId); stage.classList.add('drag'); wake(); });
+  stage.addEventListener('pointermove', function(e){
+    var r = stage.getBoundingClientRect(), nx = (e.clientX - r.left)/r.width - .5, ny = (e.clientY - r.top)/r.height - .5;
+    light = [nx*1.6, -ny*1.6 + .2, .75];
+    if(!drag){ if(e.pointerType === 'mouse'){ hover = true; tgtPitch = .12 + ny*.5; wake(); } return; }
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+    yaw += dx*.011; vy = dx*.011 / 1.2; pitch = Math.max(-.7, Math.min(.8, pitch + dy*.006)); vp = 0; tgtPitch = pitch; mark(); wake();
+  });
+  function up(e){ if(!drag) return; if(drag.moved < 6 && performance.now() - drag.t < 350){ flip -= Math.PI*2; mark(); } drag = null; stage.classList.remove('drag'); tgtPitch = .12; wake(); }
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  stage.addEventListener('pointerleave', function(){ hover = false; if(!drag) tgtPitch = .12; light = [-.45,.55,.7]; wake(); });
+  stage.addEventListener('keydown', function(e){
+    var m = {ArrowLeft:-.35, ArrowRight:.35}[e.key];
+    if(m){ e.preventDefault(); yaw += m; mark(); wake(); }
+    else if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip -= Math.PI*2; mark(); wake(); }
+  });
+  new IntersectionObserver(function(es){ visible = es[0].isIntersecting; if(visible) wake(); }).observe(stage);
+  document.addEventListener('visibilitychange', wake);
+  new ResizeObserver(function(){ size(); draw(); }).observe(stage);
+  size(); draw(); wake();
 })();
 </script>
 </body>

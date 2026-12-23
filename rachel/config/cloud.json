@@ -1,0 +1,5 @@
+{
+  "_help": "Turns on email sign-in, cloud saving and the worldwide leaderboard, on the Supabase project named here. See supabase/README.md for the email setup. Only the public (publishable) key belongs in this file, never a secret or service key. Blank both to make everyone a guest whose progress stays on their own device.",
+  "supabaseUrl": "https://xuypzqjyzakwehyrmpcj.supabase.co",
+  "supabaseAnonKey": "sb_publishable_9JBIlwzrwUaQxkjLP5hh8Q_SmjlQ-vW"
+}

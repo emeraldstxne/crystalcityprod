@@ -1,0 +1,22 @@
+{
+  "_help": "Point a slot at your own file to replace the temporary asset. Leave it empty to keep the built-in one.",
+  "models": {
+    "rachel": "assets/models/rachel.glb",
+    "josh": "assets/models/josh.glb"
+  },
+  "sfx": {
+    "jump": "",
+    "slide": "",
+    "crash": "",
+    "power": "",
+    "step": "",
+    "gameover": "",
+    "coin0": "",
+    "coin1": "",
+    "coin2": "",
+    "coin3": "",
+    "coin4": "",
+    "coin5": "",
+    "coin6": ""
+  }
+}

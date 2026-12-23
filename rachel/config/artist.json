@@ -1,0 +1,44 @@
+{
+  "_help": "Edit this file to add Rachel's real music and links. An empty url hides that button. Paths are relative to the game folder.",
+  "artist": "Rachel Haymer",
+  "soundtrack": { "title": "Island Girl Reflections II", "file": "assets/audio/music/island-girl-reflections-ii.mp3", "_help": "Put the song in assets/audio/music/ and write its path here, for example assets/audio/music/island-girl-reflections-ii.mp3" },
+  "worlds": {
+    "hawaii": "assets/audio/music/island-girl-reflections-ii.mp3",
+    "nyc": "assets/audio/music/solo-rollo-soho.mp3",
+    "miami": "assets/audio/music/island-girl-reflections-ii.mp3"
+  },
+  "places": [
+    {
+      "_help": "A song for part of a destination. from and until are seconds into the file: it starts at from, and loops back there when it reaches until.",
+      "title": "Summer Coney Island",
+      "file": "assets/audio/music/summer-coney-island.mp3",
+      "areas": ["coney", "luna", "cyclone", "boardwalk"],
+      "from": 5,
+      "until": 187.6,
+      "delay": 2,
+      "fadeIn": 3,
+      "fadeOut": 4,
+      "pauseWithGame": true
+    }
+  ],
+  "billboards": ["assets/images/solo-rollo-soho.jpg", "assets/images/island-girl-reflections-ii.jpg", "assets/images/rachel-haymer-photo.jpg"],
+  "ads": ["assets/images/urbvn-architects-nyc.jpg"],
+  "_ads": "Square pictures for ads by other businesses. The first one is shown around New York, mostly in the subway.",
+  "links": {
+    "spotify": "",
+    "appleMusic": "",
+    "youtube": "",
+    "website": ""
+  },
+  "songs": [
+    { "title": "Island Girl Reflections II", "file": "assets/audio/music/island-girl-reflections-ii.mp3", "unlock": 0 },
+    { "title": "Solo Rollo SoHo", "file": "assets/audio/music/solo-rollo-soho.mp3", "unlock": 0 },
+    { "title": "Summer Coney Island", "file": "assets/audio/music/summer-coney-island.mp3", "unlock": 0 }
+  ],
+  "rewards": [
+    { "at": 100, "type": "song", "title": "Song preview", "note": "Coming soon from Rachel", "file": "", "url": "" },
+    { "at": 250, "type": "art", "title": "Exclusive artwork", "note": "Coming soon from Rachel", "file": "", "url": "" },
+    { "at": 500, "type": "video", "title": "Music video", "note": "Coming soon from Rachel", "file": "", "url": "" },
+    { "at": 1000, "type": "outfit", "title": "Special outfit", "note": "Coming soon to Rachel's closet" }
+  ]
+}

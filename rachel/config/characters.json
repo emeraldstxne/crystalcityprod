@@ -1,0 +1,10 @@
+{
+  "_help": "Everyone who can be played, in the order The Homies shows them. unlock is the number of accumulated points needed, 0 means available from the start. start is where a World Tour begins: hawaii, nyc or miami. night lists worlds that are played after dark (New York has a night look). song is theirs alone and plays everywhere except in areas that have their own song (see places in artist.json). song.loop is the part that repeats, in seconds, and bpm sets the pace of the musical pads. model is a name from assets/manifest.json, collect lists what they pick up, one after the other (ukulele, globe), and rig is a body shape from src/game/rigs.ts.",
+  "characters": [
+    { "id": "rachel", "name": "Rachel Haymer", "first": "Rachel", "tag": "The original", "about": "Island girl, ukulele in hand, ready to run anywhere.", "unlock": 0, "start": "hawaii", "model": "rachel", "rig": "rachel", "light": "#ff5f8f" },
+    {
+      "id": "josh", "name": "Josh Alias", "first": "Josh", "tag": "The Homies", "about": "New York City is his starting line, and he brings his own soundtrack.", "unlock": 1500, "start": "nyc", "night": ["nyc"], "model": "josh", "rig": "josh", "light": "#4f8dff", "collect": ["globe", "ukulele"],
+      "song": { "title": "RALPH LAUREN", "artist": "Josh Alias x Yung K", "file": "assets/audio/music/ralph-lauren.mp3", "loop": [0.0174, 89.688], "bpm": 91, "first": 0.0174 }
+    }
+  ]
+}

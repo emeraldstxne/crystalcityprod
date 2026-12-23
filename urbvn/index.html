@@ -98,6 +98,14 @@ img,video{display:block;max-width:100%}
  background:radial-gradient(circle,#c8c9c5 0 15%,#111 15.4% 17%,transparent 17.2%),repeating-radial-gradient(circle,#0b0b0b 0 2px,#1a1a1a 2.5px 3px),#111;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .turn-cap{position:absolute;bottom:84px;left:0;right:0;text-align:center;color:color-mix(in srgb,var(--ink) calc(var(--p)*100%),var(--plat))}
 
+.turn-stage{height:100svh}
+.sleeve{will-change:transform}
+.front{transform:translateZ(1px)}
+.back{transform:rotateY(180deg) translateZ(1px)}
+.screen{transition:none}
+.cf figure>:first-child{will-change:transform}
+@media (pointer:coarse){.screen{-webkit-box-reflect:unset}}
+
 /* paper sections */
 .paper{background:var(--paper);color:var(--ink);--line:rgba(16,17,18,.22)}
 .ink{background:var(--ink);color:var(--paper)}
@@ -279,21 +287,21 @@ body{padding-bottom:66px}
  .nav a{font-size:20px;padding:14px 0;border-bottom:1px solid rgba(128,128,128,.25)}
  .menu-btn{display:block}
  .hero{height:210vh;height:210svh}
- .stage{height:100vh;height:100svh;min-height:0;padding:64px 0 58px;grid-template-rows:1fr}
+ .stage{height:100vh;height:100svh;min-height:0;padding:64px 0 66px;grid-template-rows:1fr}
  .hero-grid{grid-template-columns:minmax(0,1fr);gap:0;align-content:center}
  .copy{display:contents}.globe-wrap{order:1}.kicker{order:2}.h1{order:3}.cta{order:4}.grid4{order:5}
  .kicker{margin:4px 0 8px;font-size:12px}
  .h1{font-size:min(17vw,10svh,120px)}
- .globe-wrap{--g:min(calc(100vw - 32px),max(200px,calc(100svh - 478px)),560px);padding:4px 0 10px;justify-self:center}
+ .globe-wrap{--g:min(calc(100vw - 32px),max(172px,calc(100svh - 506px)),560px);padding:4px 0 10px;justify-self:center}
  .tip,.sheen,.explore,.player{display:none}
  .scroll-hint{display:none}
  .cta{margin-top:14px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 20px}
  .cta .btn{min-height:44px}
  .grid4{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:14px}
- .grid4 a{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 12px;text-decoration:none;font:700 20px/1 var(--disp);text-transform:uppercase;border-bottom:1px solid var(--line)}
+ .grid4 a{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 12px;text-decoration:none;font:700 20px/1 var(--disp);text-transform:uppercase;border-bottom:1px solid var(--line)}
  .grid4 a:nth-child(odd){border-right:1px solid var(--line);padding-left:0}
  .grid4 a span{font:13px var(--mono);color:var(--plat)}
- .turn{height:150vh}
+ .turn{height:170vh;height:170svh}
  .feature,.atlas-grid,.about-grid{grid-template-columns:minmax(0,1fr)}
  .atlas-cover{order:-1}
  .store-grid{grid-template-columns:minmax(0,1fr)}
@@ -319,7 +327,7 @@ body{padding-bottom:66px}
  .globe video,.globe canvas,.explore,.scroll-hint{display:none!important}
  .tip{opacity:1;pointer-events:auto;transform:none!important}
  .turn{height:auto}.turn-stage{position:relative;height:auto;padding:80px 16px;background:var(--paper)}
- .sleeve{transform:none}.front{display:none}.back{position:relative;transform:none;aspect-ratio:1}.vinyl{display:none}
+ .sleeve{transform:none}.front{display:none}.back{position:relative;transform:none!important;aspect-ratio:1}.vinyl{display:none}
  .turn-cap{display:none}
  .rv{opacity:1;transform:none}
  .screen{transform:none;-webkit-box-reflect:unset}
@@ -653,17 +661,29 @@ const hero=$('#top'),globe=$('#globe'),gv=$('#gv'),wrapG=$('#globeWrap');
 let gReady=false,seeking=false,want=0,dur=4.24;
 const FPS=25;
 function maxT(){return Math.max(0,dur-1/FPS)}
-function seekTo(t){want=t;if(TOUCH){drawG();return}if(!gReady||seeking)return;if(Math.abs(gv.currentTime-t)<.004)return;seeking=true;gv.currentTime=t}
+function seekTo(t){want=t;if(gc){drawG();return}if(!gReady||seeking)return;if(Math.abs(gv.currentTime-t)<.004)return;seeking=true;gv.currentTime=t}
 gv.addEventListener('seeked',()=>{seeking=false;globe.classList.add('ready');if(Math.abs(gv.currentTime-want)>.02)seekTo(want)});
 function onMeta(){if(gReady)return;if(isFinite(gv.duration)&&gv.duration>0)dur=gv.duration;gReady=true;seekTo(want);setTimeout(intro,350)}
 gv.addEventListener('loadeddata',onMeta);
-const GN=54,gf=[];let gc=null,gx=null;
-function drawG(){if(!gc)return;let i=Math.round(want/maxT()*(GN-1));i=Math.max(0,Math.min(GN-1,i));while(i>0&&!gf[i])i--;if(!gf[i])return;gx.drawImage(gf[i],0,0,720,720);globe.classList.add('ready')}
-if(TOUCH&&!RM){gc=document.createElement('canvas');gc.width=gc.height=720;gc.id='gc';gc.setAttribute('aria-hidden','true');gx=gc.getContext('2d');gv.replaceWith(gc);
- for(let i=0;i<GN;i++){const m=new Image();m.onload=()=>{gf[i]=m;drawG();if(i===0)setTimeout(intro,350)};m.src='media/globe/'+String(i+1).padStart(2,'0')+'.jpg'}}
+/* every frame of the turn is a still on a canvas. Only the frames around the current one are kept unpacked, so it stays light on phones */
+const GN=106,blob=[],bmp=new Map(),busyF=new Set();let gc=null,gx=null,GS=0,shown=-1;
+const gi=()=>Math.max(0,Math.min(GN-1,Math.round(want/maxT()*(GN-1))));
+function unpack(i){if(!blob[i]||bmp.has(i)||busyF.has(i)||busyF.size>5)return;busyF.add(i);
+ createImageBitmap(blob[i]).then(b=>{busyF.delete(i);bmp.set(i,b);drawG()}).catch(()=>busyF.delete(i))}
+function drawG(){if(!gc)return;const c=gi();
+ for(let d=0;d<=9;d++){unpack(c+d);if(d)unpack(c-d)}
+ for(const [k,b] of bmp)if(Math.abs(k-c)>14){b.close();bmp.delete(k)}
+ let best=-1;for(const k of bmp.keys())if(best<0||Math.abs(k-c)<Math.abs(best-c))best=k;
+ if(best<0||best===shown)return;shown=best;gx.drawImage(bmp.get(best),0,0,GS,GS);globe.classList.add('ready')}
+if(!RM&&window.createImageBitmap){const big=!TOUCH&&DESK();GS=big?1080:900;
+ gc=document.createElement('canvas');gc.width=gc.height=GS;gc.setAttribute('aria-hidden','true');gx=gc.getContext('2d');gv.replaceWith(gc);
+ let next=0,got=0;const order=[...Array(GN).keys()].sort((a,b)=>(a%4?1:0)-(b%4?1:0)||a-b); /* every 4th first, then the rest */
+ const load=()=>{if(next>=GN)return;const i=order[next++];
+  fetch('media/globe/'+(big?'l/':'s/')+String(i).padStart(3,'0')+'.jpg').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{blob[i]=b;if(++got===1)setTimeout(intro,350);drawG()}).catch(()=>{}).then(load)};
+ for(let k=0;k<6;k++)load()}
 else if(!RM){gv.preload='auto';gv.load()}
 /* iOS only decodes after a gesture: prime the video on first touch */
-addEventListener('touchstart',()=>{if(TOUCH||!gv.isConnected)return;const p=gv.play();if(p)p.then(()=>{gv.pause();onMeta();seeking=false;seekTo(want)}).catch(()=>{})},{passive:true,once:true});
+addEventListener('touchstart',()=>{if(!gv.isConnected)return;const p=gv.play();if(p)p.then(()=>{gv.pause();onMeta();seeking=false;seekTo(want)}).catch(()=>{})},{passive:true,once:true});
 /* on arrival, turn the globe a little and back so it reads as alive; any scroll takes over */
 let introDone=false;
 function intro(){if(introDone||RM)return;introDone=true;if(scrollY>4)return;const t0=performance.now(),D=2400;
@@ -678,7 +698,7 @@ hero.addEventListener('pointerleave',()=>{globe.style.transform=''});
 
 /* 3D tilt on covers */
 $$('[data-tilt]').forEach(el=>{const t=el.querySelector('.tilt');if(RM)return;
- el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.transform=`rotateY(${x*18}deg) rotateX(${-y*14}deg) translateZ(20px)`});
+ el.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.transform=`rotateY(${x*18}deg) rotateX(${-y*14}deg) translateZ(20px)`});
  el.addEventListener('pointerleave',()=>{t.style.transform=''})});
 
 /* reveal + disc slide */
@@ -822,16 +842,19 @@ if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener(
 /* scroll engine: one shared progress value per scene */
 const turn=$('#turn'),sleeve=$('#sleeve'),atlasSec=$('#atlas'),liveSec=$('#live'),film=$('#film');
 let ticking=false;
-function prog(el){const r=el.getBoundingClientRect(),span=r.height-innerHeight;return span>0?clamp(-r.top/span):clamp(1-r.top/innerHeight)}
-function frame(){ticking=false;if(document.body.classList.contains('view-artist'))return;
+const eased={};let busy=false,lastT=0,k=1;
+function ease(n,t){let c=eased[n];if(c===undefined||RM||Math.abs(t-c)>.6)c=t;else c+=(t-c)*k;if(Math.abs(t-c)<.0006)c=t;else busy=true;return eased[n]=c}
+function prog(el){const r=el.getBoundingClientRect(),pin=el.firstElementChild,span=r.height-(pin&&pin.offsetHeight||innerHeight);return span>0?clamp(-r.top/span):clamp(1-r.top/innerHeight)}
+function frame(now){ticking=false;if(document.body.classList.contains('view-artist'))return;
+ busy=false;k=1-Math.exp(-Math.min(50,lastT?now-lastT:16)/85);lastT=now;
  /* hero */
- const hp=RM?1:prog(hero);
+ const hp=RM?1:ease('h',prog(hero));
  if(!RM)seekTo(hp*maxT());
  globe.classList.toggle('settled',hp>.9);hero.classList.toggle('done',hp>.9);
  /* sleeve turn */
- if(!RM){const tp=prog(turn);const e=tp<.08?0:tp>.86?1:(tp-.08)/.78;const s=e*e*(3-2*e);turn.style.setProperty('--p',s.toFixed(4));sleeve.querySelector('.back').style.pointerEvents=s>.5?'auto':'none'}
+ if(!RM){const tp=ease('t',prog(turn));const e=tp<.08?0:tp>.86?1:(tp-.08)/.78;const s=e*e*(3-2*e);turn.style.setProperty('--p',s.toFixed(4));sleeve.querySelector('.back').style.pointerEvents=s>.5?'auto':'none'}
  /* film screen flatten */
- const fr=film.getBoundingClientRect();film.style.setProperty('--fp',clamp((innerHeight-fr.top)/(innerHeight*.9)).toFixed(3));
+ const fr=film.getBoundingClientRect();film.style.setProperty('--fp',ease('f',clamp((innerHeight-fr.top)/(innerHeight*.9))).toFixed(4));
  const ar=atlasSec.getBoundingClientRect();atlasSec.style.setProperty('--sy',clamp(1-ar.bottom/(innerHeight+ar.height)).toFixed(3));
  const lr=liveSec.getBoundingClientRect();liveSec.style.setProperty('--ly',clamp(1-lr.bottom/(innerHeight+lr.height)).toFixed(3));
  /* header tone */
@@ -839,6 +862,7 @@ function frame(){ticking=false;if(document.body.classList.contains('view-artist'
  hdr.dataset.tone=tone;hdr.classList.toggle('scrolled',scrollY>20);
  const cur=['music','live','store','gallery','about'].find(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.top<=90&&r.bottom>90});
  $$('.nav a').forEach(a=>a.setAttribute('aria-current',String(a.getAttribute('href')==='#'+cur)));
+ if(busy)req();else lastT=0;
 }
 function req(){if(!ticking){ticking=true;requestAnimationFrame(frame)}}
 addEventListener('scroll',req,{passive:true});addEventListener('resize',req);

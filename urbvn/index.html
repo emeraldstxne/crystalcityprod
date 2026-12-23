@@ -60,7 +60,7 @@ img,video{display:block;max-width:100%}
 .cta .btn{--hov:#000}
 .globe-wrap{--g:min(37vw,calc(100vh - 250px));padding:2.4em 8em 2.4em 7em;perspective:1200px}
 .globe{position:relative;width:var(--g);height:var(--g);transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.globe img,.globe video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.globe img,.globe video,.globe canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .globe .poster{z-index:2;transition:opacity .35s}
 .globe.ready .poster{opacity:0}
 .sheen{position:absolute;inset:6%;border-radius:50%;z-index:3;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at var(--mx,40%) var(--my,30%),rgba(255,255,255,.22),transparent 42%);opacity:.8}
@@ -316,7 +316,7 @@ body{padding-bottom:66px}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
  .hero{height:auto}.stage{position:relative;height:auto;min-height:100vh}
- .globe video,.explore,.scroll-hint{display:none!important}
+ .globe video,.globe canvas,.explore,.scroll-hint{display:none!important}
  .tip{opacity:1;pointer-events:auto;transform:none!important}
  .turn{height:auto}.turn-stage{position:relative;height:auto;padding:80px 16px;background:var(--paper)}
  .sleeve{transform:none}.front{display:none}.back{position:relative;transform:none;aspect-ratio:1}.vinyl{display:none}
@@ -352,7 +352,7 @@ body{padding-bottom:66px}
    <div class="globe-wrap" id="globeWrap">
     <div class="globe" id="globe">
      <img class="poster" id="poster" src="media/urbvn-emblem.jpg" alt="URBVN ARCHITECTS NYC platinum globe emblem with crosshair tips, engraved FOCUS AHEAD" width="1080" height="1080">
-     <video id="gv" src="media/urbvn-globe.mp4" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+     <video id="gv" src="media/urbvn-globe.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
      <div class="sheen" aria-hidden="true"></div>
      <a class="tip n" href="#music"><i></i>Music</a>
      <a class="tip e" href="#live"><i></i>Live &amp; Booking</a>
@@ -622,6 +622,7 @@ body{padding-bottom:66px}
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOUCH=matchMedia('(pointer: coarse)').matches; /* phones and tablets */
 const DESK=()=>matchMedia('(min-width: 900px)').matches;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 
@@ -652,12 +653,17 @@ const hero=$('#top'),globe=$('#globe'),gv=$('#gv'),wrapG=$('#globeWrap');
 let gReady=false,seeking=false,want=0,dur=4.24;
 const FPS=25;
 function maxT(){return Math.max(0,dur-1/FPS)}
-function seekTo(t){want=t;if(!gReady||seeking)return;if(Math.abs(gv.currentTime-t)<.004)return;seeking=true;gv.currentTime=t}
+function seekTo(t){want=t;if(TOUCH){drawG();return}if(!gReady||seeking)return;if(Math.abs(gv.currentTime-t)<.004)return;seeking=true;gv.currentTime=t}
 gv.addEventListener('seeked',()=>{seeking=false;globe.classList.add('ready');if(Math.abs(gv.currentTime-want)>.02)seekTo(want)});
 function onMeta(){if(gReady)return;if(isFinite(gv.duration)&&gv.duration>0)dur=gv.duration;gReady=true;seekTo(want);setTimeout(intro,350)}
 gv.addEventListener('loadeddata',onMeta);
+const GN=54,gf=[];let gc=null,gx=null;
+function drawG(){if(!gc)return;let i=Math.round(want/maxT()*(GN-1));i=Math.max(0,Math.min(GN-1,i));while(i>0&&!gf[i])i--;if(!gf[i])return;gx.drawImage(gf[i],0,0,720,720);globe.classList.add('ready')}
+if(TOUCH&&!RM){gc=document.createElement('canvas');gc.width=gc.height=720;gc.id='gc';gc.setAttribute('aria-hidden','true');gx=gc.getContext('2d');gv.replaceWith(gc);
+ for(let i=0;i<GN;i++){const m=new Image();m.onload=()=>{gf[i]=m;drawG();if(i===0)setTimeout(intro,350)};m.src='media/globe/'+String(i+1).padStart(2,'0')+'.jpg'}}
+else if(!RM){gv.preload='auto';gv.load()}
 /* iOS only decodes after a gesture: prime the video on first touch */
-addEventListener('touchstart',()=>{if(!gv.isConnected)return;const p=gv.play();if(p)p.then(()=>{gv.pause();onMeta();seeking=false;seekTo(want)}).catch(()=>{})},{passive:true,once:true});
+addEventListener('touchstart',()=>{if(TOUCH||!gv.isConnected)return;const p=gv.play();if(p)p.then(()=>{gv.pause();onMeta();seeking=false;seekTo(want)}).catch(()=>{})},{passive:true,once:true});
 /* on arrival, turn the globe a little and back so it reads as alive; any scroll takes over */
 let introDone=false;
 function intro(){if(introDone||RM)return;introDone=true;if(scrollY>4)return;const t0=performance.now(),D=2400;
@@ -689,7 +695,8 @@ fv.addEventListener('volumechange',()=>{if(!fv.muted){const a=document.getElemen
 ['play','pause','volumechange'].forEach(ev=>fv.addEventListener(ev,syncF));
 const fio=new IntersectionObserver(([e])=>{if(e.isIntersecting){if(!RM&&!userPaused&&fv.muted)fv.play().catch(()=>{});ambOn=true;ambLoop()}else{if(fv.muted)fv.pause();else fv.pause();ambOn=false}},{threshold:.35});
 fio.observe($('#screenWrap'));
-function ambLoop(){if(!ambOn)return;if(!fv.paused&&fv.readyState>=2&&(frameN++%4===0)){try{actx.drawImage(fv,0,0,48,27)}catch(_){}}requestAnimationFrame(ambLoop)}
+if(TOUCH)fv.addEventListener('click',()=>fPlay.click());
+function ambLoop(){if(!ambOn||TOUCH)return;if(!fv.paused&&fv.readyState>=2&&(frameN++%4===0)){try{actx.drawImage(fv,0,0,48,27)}catch(_){}}requestAnimationFrame(ambLoop)}
 fv.addEventListener('loadeddata',()=>{try{actx.drawImage(fv,0,0,48,27)}catch(_){}});
 $('#film').addEventListener('pointermove',e=>{if(RM)return;const x=e.clientX/innerWidth-.5;screen.style.setProperty('--ry',(x*8)+'deg')});
 
@@ -708,7 +715,8 @@ function auTime(){const d=au.duration;if(!dragging&&isFinite(d)&&d>0)seek.value=
 /* Autoplay: try on load; browsers may block sound until the first tap/click/key, so arm a one-time fallback */
 {const sub=dock.querySelector('.ti>span'),subTxt=sub.textContent;let done=false,armed=false;
  const stop=()=>{done=true;armed=false;sub.textContent=subTxt;['pointerdown','touchend','keydown','click'].forEach(e=>removeEventListener(e,kick,true))};
- function kick(e){if(done)return;if(e&&e.target&&e.target.closest&&e.target.closest('#dock,[data-play]')){stop();return}
+ function kick(e){if(done)return;if(e&&e.target&&e.target.closest&&e.target.closest('#dock,[data-play],#film')){stop();return}
+  if(!fv.muted){stop();return}
   const r=au.play();if(r)r.then(stop).catch(()=>{})}
  function arm(){if(armed||done)return;armed=true;sub.textContent='Tap anywhere to start the music';['pointerdown','touchend','keydown','click'].forEach(e=>addEventListener(e,kick,true))}
  au.addEventListener('pause',()=>{if(au.currentTime>0&&!au.ended)stop()});
@@ -725,7 +733,7 @@ try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMet
 /* WebGL cinema: curved screen with the film as a live texture, floor grid, reflection, dust */
 const glc=$('#gl'),sw=$('#screenWrap'),filmEl=$('#film');
 let gl=null,glRun=false;
-if(!RM){try{gl=glc.getContext('webgl',{premultipliedAlpha:false,antialias:true,alpha:true})}catch(_){gl=null}}
+if(!RM&&!TOUCH){try{gl=glc.getContext('webgl',{premultipliedAlpha:false,antialias:true,alpha:true})}catch(_){gl=null}}
 if(gl){try{
  const mk=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
  const pg=(v,f)=>{const o=gl.createProgram();gl.attachShader(o,mk(gl.VERTEX_SHADER,v));gl.attachShader(o,mk(gl.FRAGMENT_SHADER,f));gl.linkProgram(o);if(!gl.getProgramParameter(o,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(o));return o};

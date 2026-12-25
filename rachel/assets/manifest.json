@@ -2,7 +2,8 @@
   "_help": "Point a slot at your own file to replace the temporary asset. Leave it empty to keep the built-in one.",
   "models": {
     "rachel": "assets/models/rachel.glb",
-    "josh": "assets/models/josh.glb"
+    "josh": "assets/models/josh.glb",
+    "emerald": "assets/models/emerald.glb"
   },
   "sfx": {
     "jump": "",

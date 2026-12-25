@@ -1,0 +1,18 @@
+{
+  "_help": "What the Store sells. The money is everything the player has ever collected, less what they have spent, and nothing here costs real money. upgrades are kept for good: prices has one price for each level, and adds is what every level gives (hearts, or seconds for the power-ups listed in powers). boosts are used up: the player taps one during a run. gives is heart, or the name of a power-up. most is how many of each boost can be owned at once.",
+  "most": 9,
+  "upgrades": [
+    { "id": "hearts", "name": "Extra heart", "about": "Start every run with one more heart", "icon": "heart", "prices": [400, 1200], "adds": 1 },
+    { "id": "magnetTime", "name": "Longer Magnet", "about": "Ukulele Magnet lasts 2 seconds more", "icon": "magnet", "powers": ["magnet"], "prices": [100, 250, 500, 900, 1500], "adds": 2 },
+    { "id": "rushTime", "name": "Longer Rush", "about": "Rainbow and Emerald Rush last 1 second more", "icon": "rush", "powers": ["rush", "emerald"], "prices": [150, 350, 700, 1200, 2000], "adds": 1 },
+    { "id": "doubleTime", "name": "Longer Double Trouble", "about": "Double Trouble lasts 3 seconds more", "icon": "double", "powers": ["double"], "prices": [100, 250, 500, 900, 1500], "adds": 3 },
+    { "id": "hulaTime", "name": "Longer Hula Time", "about": "Hula Time lasts 1 second more", "icon": "hula", "powers": ["hula"], "prices": [80, 200, 400, 700, 1100], "adds": 1 }
+  ],
+  "boosts": [
+    { "id": "heal", "name": "Heart refill", "about": "Gives back one lost heart", "icon": "heart", "gives": "heart", "price": 100 },
+    { "id": "shield", "name": "Aloha Shield", "about": "Blocks the next crash", "icon": "shield", "gives": "shield", "price": 80 },
+    { "id": "magnet", "name": "Ukulele Magnet", "about": "Pulls in everything nearby", "icon": "magnet", "gives": "magnet", "price": 60 },
+    { "id": "rush", "name": "Rainbow Rush", "about": "Fast, and nothing can stop you", "icon": "rush", "gives": "rush", "price": 150 },
+    { "id": "encore", "name": "Golden Encore", "about": "One extra life when your hearts run out", "icon": "encore", "gives": "encore", "price": 250 }
+  ]
+}

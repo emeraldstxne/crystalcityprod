@@ -5,8 +5,18 @@
   "worlds": {
     "hawaii": "assets/audio/music/island-girl-reflections-ii.mp3",
     "nyc": "assets/audio/music/solo-rollo-soho.mp3",
-    "miami": "assets/audio/music/island-girl-reflections-ii.mp3"
+    "miami": "assets/audio/music/island-girl-reflections-ii.mp3",
+    "crystal": "assets/audio/music/solo-rollo-soho.mp3"
   },
+  "_keys": "The musical key of each song, so every ukulele sound fits it: up is the number of semitones from C to the major five-note scale that fits, cents is how far the recording is from concert pitch. Measured from the files.",
+  "keys": {
+    "assets/audio/music/island-girl-reflections-ii.mp3": { "up": 0 },
+    "assets/audio/music/solo-rollo-soho.mp3": { "up": 5, "cents": 3 },
+    "assets/audio/music/summer-coney-island.mp3": { "up": 5, "cents": 2 },
+    "assets/audio/music/ralph-lauren.mp3": { "up": 1, "cents": 5 },
+    "assets/audio/music/emerald.mp3": { "up": 2 }
+  },
+  "tempo": { "assets/audio/music/solo-rollo-soho.mp3": { "bpm": 87, "first": 0.251 } },
   "places": [
     {
       "_help": "A song for part of a destination. from and until are seconds into the file: it starts at from, and loops back there when it reaches until.",

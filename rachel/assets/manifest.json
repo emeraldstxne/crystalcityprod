@@ -3,7 +3,9 @@
   "models": {
     "rachel": "assets/models/rachel.glb",
     "josh": "assets/models/josh.glb",
-    "emerald": "assets/models/emerald.glb"
+    "emerald": "assets/models/emerald.glb",
+    "phree": "assets/models/phree.glb",
+    "dan": "assets/models/dan.glb"
   },
   "sfx": {
     "jump": "",

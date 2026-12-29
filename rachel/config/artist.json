@@ -3,10 +3,12 @@
   "artist": "Rachel Haymer",
   "soundtrack": { "title": "Island Girl Reflections II", "file": "assets/audio/music/island-girl-reflections-ii.mp3", "_help": "Put the song in assets/audio/music/ and write its path here, for example assets/audio/music/island-girl-reflections-ii.mp3" },
   "worlds": {
+    "california": "assets/audio/music/solo-rollo-soho.mp3",
     "hawaii": "assets/audio/music/island-girl-reflections-ii.mp3",
     "nyc": "assets/audio/music/solo-rollo-soho.mp3",
     "miami": "assets/audio/music/island-girl-reflections-ii.mp3",
-    "crystal": "assets/audio/music/solo-rollo-soho.mp3"
+    "crystal": "assets/audio/music/solo-rollo-soho.mp3",
+    "dani": "assets/audio/music/solo-rollo-soho.mp3"
   },
   "_keys": "The musical key of each song, so every ukulele sound fits it: up is the number of semitones from C to the major five-note scale that fits, cents is how far the recording is from concert pitch. Measured from the files.",
   "keys": {
@@ -32,6 +34,8 @@
     }
   ],
   "billboards": ["assets/images/solo-rollo-soho.jpg", "assets/images/island-girl-reflections-ii.jpg", "assets/images/rachel-haymer-photo.jpg"],
+  "memorial": "",
+  "_memorial": "The wall at Nipsey Hussle Square in California. Leave it empty for the painted tribute, or put an approved picture here (four times as wide as it is high).",
   "ads": ["assets/images/urbvn-architects-nyc.jpg"],
   "_ads": "Square pictures for ads by other businesses. The first one is shown around New York, mostly in the subway.",
   "links": {

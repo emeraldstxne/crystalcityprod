@@ -17,7 +17,7 @@
   }
 
   /* cursor tilt + glare on cards and video frames */
-  var TILT = '.w-frame, .r-card';
+  var TILT = '.w-frame, .r-card, .s-card';
   function bindTilt(el) {
     if (el.dataset.fxt) return; el.dataset.fxt = 1;
     el.classList.add('fx-tilt');
@@ -94,7 +94,7 @@
     cx = cv.getContext('2d');
     function size() { DPR = fine ? Math.min(window.devicePixelRatio || 1, 2) : 1; W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
     size(); addEventListener('resize', size);
-    var n = fine ? 70 : 36;
+    var n = fine ? 26 : 12;
     for (var i = 0; i < n; i++) motes.push({ x: Math.random(), y: Math.random(), z: 0.2 + Math.random() * 0.8, r: 0.6 + Math.random() * 1.7, s: 0.15 + Math.random() * 0.4, p: Math.random() * 6.28 });
     if (fine) addEventListener('pointermove', function (e) { tpx = e.clientX / W - 0.5; tpy = e.clientY / H - 0.5; }, { passive: true });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !dustRun) loop(); });

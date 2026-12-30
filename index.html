@@ -1250,7 +1250,7 @@ html.ph #ccGate p,html.ph #ccGate .g-quiet{color:rgba(243,239,230,.9)}
     <button class="g-quiet" type="button">Enter in silence</button>
   </div>
 </div>
-<audio id="ccAudio" src="assets/audio/ambient.m4a" preload="none" playsinline></audio>
+<audio id="ccAudio" src="assets/audio/ambient-hd.m4a" preload="none" loop playsinline></audio>
 <script>
 /* show the entry screen before anything else loads; a tap that lands before the rest of the page is ready is kept */
 (function(){
@@ -1421,7 +1421,7 @@ if(document.documentElement.classList.contains("ph")) (function(){
         <span class="eyebrow">Client Results</span>
         <h2>Pages we&rsquo;ve grown.</h2>
       </div>
-      <p class="lede">Accounts we create content for, from local masjids to million-follower brands.</p>
+      <p class="lede">Accounts we create content for, from local faith communities to million-follower brands.</p>
     </div>
     <div class="results rv">
       <a class="r-card" href="https://www.instagram.com/thelovechange/" target="_blank" rel="noopener">
@@ -1449,8 +1449,8 @@ if(document.documentElement.classList.contains("ph")) (function(){
         <span class="r-stat"><b>31.1K</b>Followers &middot; Instagram</span>
       </a>
       <a class="r-card" href="https://www.instagram.com/frisco_masjid/" target="_blank" rel="noopener">
-        <span class="r-shot"><img src="assets/results/frisco_masjid.webp" width="600" height="1227" alt="@frisco_masjid profile on Instagram" loading="lazy" decoding="async"></span>
-        <span class="r-handle">@frisco_masjid</span>
+        <span class="r-shot"><img src="assets/results/islamic-center-of-frisco.webp" width="600" height="1227" alt="Islamic Center of Frisco profile on Instagram" loading="lazy" decoding="async"></span>
+        <span class="r-handle">Islamic Center of Frisco</span>
         <span class="r-type">(Religious Institution)</span>
         <span class="r-stat"><b>11.8K</b>Followers &middot; Instagram</span>
       </a>
@@ -1469,12 +1469,6 @@ if(document.documentElement.classList.contains("ph")) (function(){
       <p class="lede">Cinematic websites with the same eye we bring to film. Open one and scroll.</p>
     </div>
     <div class="sites rv">
-      <a class="s-card" href="/avoca/">
-        <span class="s-shot"><img src="assets/websites/avoca.webp" width="1200" height="750" alt="Avoca Coffee Roasters website home page" loading="lazy" decoding="async"><span class="s-tag">Concept site</span></span>
-        <span class="s-name">Avoca Coffee Roasters</span>
-        <span class="s-type">Coffee roaster &middot; Fort Worth, TX</span>
-        <span class="s-go">Visit the site &rarr;</span>
-      </a>
       <a class="s-card" href="/urbvn/">
         <span class="s-shot"><img src="assets/websites/urbvn.webp" width="1200" height="750" alt="URBVN Architects NYC globe emblem" loading="lazy" decoding="async"><span class="s-tag">Concept site</span></span>
         <span class="s-name">URBVN Architects NYC</span>
@@ -1485,6 +1479,12 @@ if(document.documentElement.classList.contains("ph")) (function(){
         <span class="s-shot"><img src="assets/websites/lacrimosa.webp" width="1200" height="750" alt="Gallery wall from the Lacrimosa Museum of Art website" loading="lazy" decoding="async"><span class="s-tag">Concept site</span></span>
         <span class="s-name">Lacrimosa Museum of Art</span>
         <span class="s-type">Art museum &middot; Concept brand</span>
+        <span class="s-go">Visit the site &rarr;</span>
+      </a>
+      <a class="s-card" href="/avoca/">
+        <span class="s-shot"><img src="assets/websites/avoca.webp" width="1200" height="750" alt="Avoca Coffee Roasters website home page" loading="lazy" decoding="async"><span class="s-tag">Concept site</span></span>
+        <span class="s-name">Avoca Coffee Roasters</span>
+        <span class="s-type">Coffee roaster &middot; Fort Worth, TX</span>
         <span class="s-go">Visit the site &rarr;</span>
       </a>
     </div>
@@ -1544,7 +1544,7 @@ if(document.documentElement.classList.contains("ph")) (function(){
     </div>
     <div class="mk-film rv"><video data-loop="assets/video/marketing-chart.mp4" data-phone="assets/video/marketing-chart-m.mp4" poster="assets/video/marketing-chart-poster.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
     <div class="mk-plat rv" aria-label="Ad platforms">
-      <span>Google Search</span><span>YouTube</span><span>Instagram</span><span>Facebook</span><span>TikTok</span><span>LinkedIn</span><span>Snapchat</span><span>X</span>
+      <span>AI Search</span><span>Google Search</span><span>YouTube</span><span>Instagram</span><span>Facebook</span><span>TikTok</span><span>LinkedIn</span><span>Snapchat</span><span>X</span>
     </div>
     <div class="mk-grid rv">
       <div class="stop"><span class="stop-n">01</span><h3>Target</h3><p>We define your audience by location, interests, behavior and search intent, so the budget reaches buyers, not browsers.</p></div>
@@ -2243,6 +2243,25 @@ function buildReport(name,email,raw,R){
     if(em) href += (href.indexOf('?') > -1 ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(em);
     return href;
   }
+  function timed(url, opt, ms){
+    const c = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if(c) c.abort(); }, ms);
+    return fetch(url, Object.assign({}, opt, c ? {signal: c.signal} : {})).then(r => r.json()).finally(() => clearTimeout(t));
+  }
+  async function sendLead(data, full){
+    try{
+      const text = Object.keys(full).filter(k => k !== '_subject').map(k => /^\u25AC/.test(k) ? '\n' + full[k] + '\n' : k + ': ' + full[k]).join('\n');
+      const price = (String(full['_subject'] || '').split('suggested ')[1] || '').trim();
+      const r = await timed(CLIENT_MAIL_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({action:'lead', name:data['Name'], email:data['Email'], phone:data['Phone'], price:price, text:text, website:''})}, 15000);
+      return !!(r && r.ok);
+    }catch(e){ return false; }
+  }
+  async function sendBackup(full){
+    try{
+      const r = await timed(QUOTE_ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json'}, body: JSON.stringify(full)}, 8000);
+      return !!r && String(r.success) === 'true';
+    }catch(e){ return false; }
+  }
   function sendClientQuote(data){
     try{
       if(!CLIENT_MAIL_URL) return;
@@ -2320,7 +2339,7 @@ function buildReport(name,email,raw,R){
       }
     });
   }
-  function renderQuote(data){
+  function renderQuote(data, offline){
     const box = document.getElementById('qfQuote');
     if(!box || !data) return false;
     const cq = CCQuote.clientQuote(data['Name'], data['Email'], collectRaw());
@@ -2337,7 +2356,7 @@ function buildReport(name,email,raw,R){
       const ul = add('ul');
       cq.contents.forEach(c => add('li', /:$/.test(c) ? 'h' : '', c, ul));
     }
-    add('p', 'qq-fine', 'Your full breakdown and terms are in the email we\u2019re sending you. We\u2019ll confirm the scope and final pricing with you within one business day.');
+    if(!offline) add('p', 'qq-fine', 'Your full breakdown and terms are in the email we\u2019re sending you. We\u2019ll confirm the scope and final pricing with you within one business day.');
     const payBox = add('div', 'qq-pay');
     const pk = cq.pay && PAY_LINKS[cq.pay.id];
     if(pk && (cq.pay.custom || pk.amount === cq.pay.cents)){
@@ -2359,8 +2378,12 @@ function buildReport(name,email,raw,R){
   function finish(mode, email, data){
     qf.classList.add('sent');
     const msg = document.getElementById('qfDoneMsg');
-    if(mode === 'mail'){
-      msg.innerHTML = 'Your email app should have opened with your answers filled in &mdash; just press send. Nothing opened? Email us at <a href="mailto:' + QUOTE_EMAIL + '">' + QUOTE_EMAIL + '</a>.';
+    if(mode === 'offline'){
+      const body = Object.keys(data).map(k => k + ': ' + data[k]).join('\n');
+      renderQuote(data, true);
+      const hd = [...qf.querySelectorAll('h2,h3,h4')].find(h => /request received/i.test(h.textContent)); if(hd) hd.textContent = 'Here\u2019s your quote.';
+      msg.innerHTML = 'Your suggested quote is below, but your request could not reach us just now. Please <a>email it to us</a> with one tap, or write to ' + QUOTE_EMAIL + '.';
+      msg.querySelector('a').href = 'mailto:' + QUOTE_EMAIL + '?subject=' + encodeURIComponent('Quote request: ' + data['Name']) + '&body=' + encodeURIComponent(body);
     } else {
       msg.innerHTML = 'Thank you. We&rsquo;ll send your custom quote to <b style="font-weight:400;color:var(--paper)"></b> within one business day.';
       msg.querySelector('b').textContent = email;
@@ -2375,22 +2398,14 @@ function buildReport(name,email,raw,R){
     if(el('_gotcha').value){ finish('sent', el('email').value); return; }
     const data = collect(), label = submit.querySelector('span');
     submit.disabled = true; label.textContent = 'Sending…';
-    if(QUOTE_ENDPOINT){
-      try{
-        const r = await fetch(QUOTE_ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json'},
-          body: JSON.stringify(withSuggestedQuote(data))});
-        if(!r.ok) throw new Error(r.status);
-        sendClientQuote(data);
-        finish('sent', data['Email'], data);
-      }catch(x){
-        err.textContent = 'That did not go through. Please try again, or email us at ' + QUOTE_EMAIL + '.';
-        submit.disabled = false; label.textContent = 'Request My Quote';
-      }
-    } else {
-      const body = Object.keys(data).map(k => k + ': ' + data[k]).join('\n');
-      window.location.href = 'mailto:' + QUOTE_EMAIL + '?subject=' + encodeURIComponent('Quote request: ' + data['Name']) + '&body=' + encodeURIComponent(body);
-      finish('mail', undefined, data);
-    }
+    /* 1) our own Google script saves the lead and emails us; 2) FormSubmit is only the backup.
+       Whatever happens to either one, the client still sees the quote. */
+    const full = withSuggestedQuote(data);
+    let ok = await sendLead(data, full);
+    if(!ok) ok = await sendBackup(full);
+    if(ok) sendClientQuote(data);
+    submit.disabled = false; label.textContent = 'Request My Quote';
+    finish(ok ? 'sent' : 'offline', data['Email'], data);
   });
 })();
 
@@ -2556,7 +2571,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 <script>
 if(!document.documentElement.classList.contains("ph")){
   /* the crystal city (computers and tablets) */
-  document.write('<script src="assets/cine/config.js"><\/script><script src="assets/cine/cine.js?v=10"><\/script><script src="assets/cine/intro.js" defer><\/script>');
+  document.write('<script src="assets/cine/config.js?v=3"><\/script><script src="assets/cine/cine.js?v=11"><\/script><script src="assets/cine/intro.js" defer><\/script>');
 }else (function(){
   /* phones: the "Get a quote" bar appears once the opening is behind you, and hides at the form */
   var bar=document.querySelector(".cc-qbar"), form=document.getElementById("quote"), top=document.getElementById("top");
@@ -2574,10 +2589,9 @@ if(!document.documentElement.classList.contains("ph")){
 (function(){
   var a=document.getElementById("ccAudio"), b=document.getElementById("ccSound");
   var on=document.getElementById("ccSoundOn"), off=document.getElementById("ccSoundOff");
-  var MAX=0.5, OFF=10, muted=false, started=false, fade=null;
+  var MAX=0.75, OFF=0, muted=false, started=false, fade=null;
   function seek(){ try{ if(a.currentTime<OFF) a.currentTime=OFF; }catch(e){} }
   a.addEventListener("loadedmetadata",seek);
-  a.addEventListener("ended",function(){ a.currentTime=OFF; a.play().catch(function(){}); });
   try{ muted = localStorage.getItem("ccMuted")==="1"; }catch(e){}
   function ui(){ on.style.display=muted?"none":""; off.style.display=muted?"":"none"; b.setAttribute("aria-pressed",muted?"false":"true"); b.setAttribute("aria-label",muted?"Sound off":"Sound on"); }
   function ramp(to,ms){ clearInterval(fade); var from=a.volume, t0=Date.now(); fade=setInterval(function(){ var k=Math.min(1,(Date.now()-t0)/ms); a.volume=from+(to-from)*k; if(k>=1){clearInterval(fade); if(to===0) a.pause();} },50); }
@@ -2610,7 +2624,7 @@ if(!document.documentElement.classList.contains("ph")){
 (function(){
   var g=document.getElementById("ccGate"), b=document.getElementById("ccSound");
   if(!g.classList.contains("show")) return;            /* decided by the script at the top of <body> */
-  var au=document.getElementById("ccAudio"); function hold(){ au.pause(); if(au.readyState){ try{ au.currentTime=10; }catch(e){} } }
+  var au=document.getElementById("ccAudio"); function hold(){ au.pause(); if(au.readyState){ try{ au.currentTime=0; }catch(e){} } }
   if(!window.__ccTap) hold();
   au.addEventListener("play",function h(){ if(document.getElementById("ccGate")&&!g.classList.contains("out")) hold(); else au.removeEventListener("play",h); });
   function soundOn(){ return b.getAttribute("aria-pressed")==="true"; }
@@ -2618,7 +2632,7 @@ if(!document.documentElement.classList.contains("ph")){
     g.classList.add("out");
     if(withSound!==soundOn()) b.click();                /* the sound button keeps its own state in sync */
     if(!withSound) document.getElementById("ccAudio").pause();
-    else if(withSound){ var a=document.getElementById("ccAudio"); if(a.paused){ try{ if(a.currentTime<10) a.currentTime=10; }catch(e){} a.play().catch(function(){}); } }
+    else if(withSound){ var a=document.getElementById("ccAudio"); if(a.paused){ a.play().catch(function(){}); } }
     try{ sessionStorage.setItem("ccEntered","1"); }catch(e){}
     var t=location.hash&&document.getElementById(location.hash.slice(1));
     if(t) t.scrollIntoView({behavior:"instant",block:"start"}); else window.scrollTo(0,0);

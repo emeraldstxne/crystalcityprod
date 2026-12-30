@@ -127,6 +127,51 @@
   for (var li = 0; li < M.cityLast; li += 2) lite.idx.push(li);
   lite.idx.push(M.cityLast);
 
+  /* a 1600px copy of the whole film (about 11 MB) follows the light one, so even a fast scroll looks sharp */
+  var mid = new Seq('city/m', 0, 1); mid.idx = [];
+  M.parts.forEach(function (p) {
+    for (var s = p.base === 0 ? 0 : p.m; s <= p.n; s += p.m) mid.idx.push(p.base + s);
+    if (mid.idx[mid.idx.length - 1] !== p.base + p.n) mid.idx.push(p.base + p.n);
+  });
+  /* computers: sharp frames download as compressed files and are unpacked off the main thread, just ahead of the
+     camera, so drawing never waits on a decode */
+  var NEAR = device === 'd' && !!(window.createImageBitmap && window.fetch && window.Promise);
+  function near(seq, ahead, behind) {
+    seq.near = true; seq.req = {}; seq.blob = {}; seq.busy = {}; seq.dec = 0;
+    seq.wants = function (i) {
+      if (i === 0) return true;
+      if (!inCity) return false;
+      var d = (this.pos(i) - this.pos(city.idx[camPos])) * camDir; return d >= -behind && d <= ahead;
+    };
+    seq.load = function (i, prio) {
+      if (seq.req[i]) return seq.req[i].p;
+      var ctl = window.AbortController ? new AbortController() : null, me = { ctl: ctl }; seq.req[i] = me;
+      me.p = fetch(seq.url(i), { priority: prio || 'auto', signal: ctl ? ctl.signal : undefined }).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+        .then(function (b) { failures = 0; if (seq.req[i] === me) { seq.blob[i] = b; openNear(seq); } return true; })
+        .catch(function () { if (seq.req[i] === me) { failures++; delete seq.req[i]; } return false; });
+      return me.p;
+    };
+    seq.shut = function (i) { var o = seq.imgs[i]; if (o) { if (o.im.close) o.im.close(); delete seq.imgs[i]; } seq.ok[i] = false; };
+    seq.drop = function (i) { var q = seq.req[i]; delete seq.req[i]; delete seq.blob[i]; seq.shut(i); if (q && q.ctl) q.ctl.abort(); };
+  }
+  function openNear(seq) {
+    while (seq.dec < 3) {
+      var best = null, bc = 1e9, here = city.idx[camPos];
+      for (var k in seq.blob) { k = +k; if (seq.imgs[k] || seq.busy[k] || !seq.wants(k)) continue; var c = Math.abs(k - here); if (c < bc) { bc = c; best = k; } }
+      if (best === null) return;
+      unpackOne(seq, best);
+    }
+  }
+  function unpackOne(seq, i) {
+    seq.busy[i] = 1; seq.dec++;
+    createImageBitmap(seq.blob[i]).then(function (bm) {
+      if (seq.blob[i] && seq.wants(i)) { seq.imgs[i] = { im: bm }; seq.ok[i] = true; lastKey = ''; queueRender(); } else bm.close();
+    }, function () { delete seq.blob[i]; }).then(function () { delete seq.busy[i]; seq.dec--; openNear(seq); });
+  }
+  function tidy(seq) { for (var k in seq.imgs) { k = +k; if (seq.imgs[k] && !seq.wants(k)) seq.shut(k); } openNear(seq); }
+  function asked(seq, i) { return seq.near ? seq.req[i] : seq.imgs[i]; }
+  if (NEAR) { near(city, 9, 4); near(mid, 9, 5); }
+
   /* full-quality frames: only a window around the camera is kept (positions in city.idx) */
   var AHEAD = device === 'm' ? 14 : 36, BEHIND = device === 'm' ? 6 : 14;
   var camPos = 0, camDir = 1, inCity = false;
@@ -134,7 +179,8 @@
     var p = city.pos(cityF); inCity = true;
     if (p === camPos) return;
     camDir = p > camPos ? 1 : -1; camPos = p;
-    for (var q = 0; q < city.idx.length; q++) if (city.imgs[city.idx[q]] && !inWindow(q)) city.drop(city.idx[q]);
+    for (var q = 0; q < city.idx.length; q++) if (asked(city, city.idx[q]) && !inWindow(q)) city.drop(city.idx[q]);
+    if (NEAR) { tidy(city); tidy(mid); }
     pump();
   }
   function inWindow(q) { var d = (q - camPos) * camDir; return q === 0 || (d >= -BEHIND && d <= AHEAD); }
@@ -143,7 +189,7 @@
   function nextSharp(max) {
     var best = null, bestC = 1e9;
     for (var q = Math.max(0, camPos - AHEAD); q <= Math.min(city.idx.length - 1, camPos + AHEAD); q++) {
-      if (!inWindow(q) || city.imgs[city.idx[q]]) continue;
+      if (!inWindow(q) || asked(city, city.idx[q])) continue;
       var d = (q - camPos) * camDir, c = d < 0 ? -d * 2 + 2 : d;
       if (c > max) continue;
       if (device === 'd' && q % 2 && Math.abs(d) > 1) c += 14;
@@ -155,7 +201,7 @@
   /* one loader, few requests at a time, always picking the most useful frame next */
   var first = [], rest = [], inflight = 0, started = false;
   function take(list) {
-    while (list.length) { var j = list[0]; if (j[0].imgs[j[1]]) list.shift(); else return list.shift(); }
+    while (list.length) { var j = list[0]; if (asked(j[0], j[1])) list.shift(); else return list.shift(); }
     return null;
   }
   function pump() {
@@ -355,6 +401,7 @@
       var half = Math.ceil(lo.length / 2), ko = keyed.order(), kh = Math.ceil(ko.length / 2);
       add(rest, keyed, ko.slice(0, kh)); add(rest, logo, lo.slice(nl, half)); add(rest, lite, li.slice(nc));
       add(rest, keyed, ko.slice(kh)); add(rest, logo, lo.slice(half));
+      if (NEAR && !(navigator.connection && navigator.connection.saveData)) add(rest, mid, mid.order());
       started = true; pump();
     });
   }
@@ -475,12 +522,14 @@
       }
       return got;
     }
-    var hi = city.pair(f), lo = lite.pair(f);
-    if (!hi) return drawSeq(lite, f, lay);
+    var lo = lite.pair(f), base = off(lo);
     function off(pr) { return pr ? Math.max(Math.abs(f - pr.a), Math.abs(pr.b - f)) : 1e9; }
-    if (off(hi) <= 2 || off(hi) <= off(lo)) return drawSeq(city, f, lay);
-    var n = Math.abs(f - hi.a) <= Math.abs(hi.b - f) ? hi.a : hi.b;
-    if (Math.abs(f - n) <= 1) return drawSeq(city, n, lay);      // its neighbour is still loading: show the sharp one
+    for (var L = 0; L < 2; L++) {                                 // sharpest first: 2560px, then 1600px, then the light copy
+      var sq = L ? mid : city, hi = sq.pair(f); if (!hi) continue;
+      if (off(hi) <= 2 || off(hi) <= base) return drawSeq(sq, f, lay);
+      var n = Math.abs(f - hi.a) <= Math.abs(hi.b - f) ? hi.a : hi.b;
+      if (Math.abs(f - n) <= 1) return drawSeq(sq, n, lay);       // its neighbour is still loading: show the sharp one
+    }
     return drawSeq(lite, f, lay);
   }
   function feather(lay, clipH) { // soften film edges that end inside the viewport
@@ -652,6 +701,7 @@
     phone = isPhone();
     W = stage.clientWidth; H = stage.clientHeight;
     DPR = Math.min(window.devicePixelRatio || 1, 2);
+    if (!phone) DPR = Math.max(1, Math.min(DPR, 2560 / W));   // the film is 2560px wide: more canvas pixels cost speed and add nothing
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     vh = H;
     sec.style.height = Math.round((total + 1) * vh) + 'px';
@@ -663,13 +713,13 @@
     sec.style.setProperty('--stage-h', phoneStageH + 'px');
     lastKey = ''; uS = null; render();
   }
-  var SMOOTH = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), uS = null, tS = 0;
+  var TOUCH = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), SMOOTH = true, GLIDE = TOUCH ? 70 : 120, uS = null, tS = 0;
   function curU() {
     var t = (scrollY - secTop) / vh;
     if (!SMOOTH || uS === null) { uS = t; tS = performance.now(); return t; }
     var now = performance.now(), dt = Math.min(34, Math.max(1, now - tS)), d = t - uS; tS = now;
     if (Math.abs(d) > 2.5 || Math.abs(d) < 0.0006) uS = t;      // big jumps (menu links, dock) snap; tiny gaps settle
-    else { uS += d * (1 - Math.exp(-dt / 70)); queueRender(); }  // ~70 ms glide, keeps running until it catches up
+    else { uS += d * (1 - Math.exp(-dt / GLIDE)); queueRender(); }  // short glide (longer for mouse wheels, which move in steps), runs until it catches up
     return uS;
   }
   var phLast = '';
@@ -715,7 +765,6 @@
     var copyT = st.kind === 'logo' ? sstep(0.04, C.opening.copyOutBy, st.t) : 1;
     copy.style.opacity = (1 - copyT).toFixed(3);
     copy.style.transform = 'translate3d(0,' + (-copyT * 46).toFixed(1) + 'px,0)';
-    copy.style.filter = (!phone && copyT > 0.01) ? 'blur(' + (copyT * 6).toFixed(1) + 'px)' : '';
     if (copyT > 0.9) copy.setAttribute('inert', ''); else copy.removeAttribute('inert');
     copy.style.visibility = copyT >= 1 ? 'hidden' : '';
 

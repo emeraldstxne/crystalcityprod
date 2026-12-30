@@ -254,9 +254,9 @@ window.CINE_CONFIG = {
     },
     results: {
       phoneAspect: 16 / 9,
-      video: { loopM: "assets/video/results-m.mp4?v=2", src: "assets/video/results.mp4?v=2", poster: "assets/video/results-poster.jpg?v=2", start: 0 },
+      video: { loopM: "assets/video/results-m.mp4?v=3", src: "assets/video/results.mp4?v=3", poster: "assets/video/results-poster.jpg?v=3", start: 0 },
       kicker: "Client results",
-      body: "Accounts we have grown and managed, from faceless pages to masjids and service businesses.",
+      body: "Accounts we have grown and managed, from faceless pages to faith communities and service businesses.",
       bullets: ["@thelovechange: 1.1M followers", "@imamofthepeople: 103K followers", "@timeismoneytv: 32.6K followers, 206.6K likes"],
       cta: [{ label: "See all results", href: "#results" }]
     },

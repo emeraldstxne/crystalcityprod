@@ -1381,7 +1381,7 @@ if(document.documentElement.classList.contains("ph")) (function(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){ v.removeAttribute("autoplay"); v.pause(); return; }
   /* wait on the first shot behind the entry screen, then roll the moment someone enters */
   var gate=document.getElementById("ccGate");
-  if(gate.classList.contains("show")&&!window.__ccTap){ v.removeAttribute("autoplay"); v.pause(); gate.addEventListener("click",function(e){ if(e.target.closest("button")) play(); }); }
+  if(gate.classList.contains("show")&&!window.__ccTap){ v.removeAttribute("autoplay"); v.pause(); gate.addEventListener("click",function(e){ if(e.target.closest("button")) play(); },true); }
   else play();
   /* Low Power Mode refuses autoplay: the still shows, and the first tap starts the video */
   document.addEventListener("click",function(){ if(v.paused&&!gate.isConnected) play(); },true);

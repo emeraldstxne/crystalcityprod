@@ -1250,7 +1250,9 @@ html.ph #ccGate p,html.ph #ccGate .g-quiet{color:rgba(243,239,230,.9)}
     <button class="g-quiet" type="button">Enter in silence</button>
   </div>
 </div>
-<audio id="ccAudio" src="assets/audio/ambient-hd.m4a" preload="none" loop playsinline></audio>
+<audio id="ccAudio" preload="none" loop playsinline></audio>
+<script>/* small speakers buzz on deep bass, so phones and tablets get their own mix */
+document.getElementById("ccAudio").src="assets/audio/"+(matchMedia("(pointer:coarse), (max-width:760px)").matches?"ambient-phone":"ambient-hd")+".m4a";</script>
 <script>
 /* show the entry screen before anything else loads; a tap that lands before the rest of the page is ready is kept */
 (function(){

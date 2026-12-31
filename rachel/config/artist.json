@@ -1,30 +1,93 @@
 {
   "_help": "Edit this file to add Rachel's real music and links. An empty url hides that button. Paths are relative to the game folder.",
   "artist": "Rachel Haymer",
-  "soundtrack": { "title": "Island Girl Reflections II", "file": "assets/audio/music/island-girl-reflections-ii.mp3", "_help": "Put the song in assets/audio/music/ and write its path here, for example assets/audio/music/island-girl-reflections-ii.mp3" },
-  "worlds": {
-    "california": "assets/audio/music/solo-rollo-soho.mp3",
-    "hawaii": "assets/audio/music/island-girl-reflections-ii.mp3",
-    "nyc": "assets/audio/music/solo-rollo-soho.mp3",
-    "miami": "assets/audio/music/island-girl-reflections-ii.mp3",
-    "crystal": "assets/audio/music/solo-rollo-soho.mp3",
-    "dani": "assets/audio/music/solo-rollo-soho.mp3"
+  "soundtrack": {
+    "title": "Love Song",
+    "file": "assets/audio/music/love-song.mp3",
+    "_help": "The song a new player hears first. After that the album goes round, see songs."
   },
-  "_keys": "The musical key of each song, so every ukulele sound fits it: up is the number of semitones from C to the major five-note scale that fits, cents is how far the recording is from concert pitch. Measured from the files.",
-  "keys": {
-    "assets/audio/music/island-girl-reflections-ii.mp3": { "up": 0 },
-    "assets/audio/music/solo-rollo-soho.mp3": { "up": 5, "cents": 3 },
-    "assets/audio/music/summer-coney-island.mp3": { "up": 5, "cents": 2 },
-    "assets/audio/music/ralph-lauren.mp3": { "up": 1, "cents": 5 },
-    "assets/audio/music/emerald.mp3": { "up": 2 }
-  },
-  "tempo": { "assets/audio/music/solo-rollo-soho.mp3": { "bpm": 87, "first": 0.251 } },
-  "places": [
+  "_songs": "Rachel's album, Island Girl Reflections II, in album order. These songs take turns through the whole game: each plays to its end, and a new one begins in every new destination. Areas listed under places play their own song instead. A character's own songs take turns with these.",
+  "songs": [
     {
-      "_help": "A song for part of a destination. from and until are seconds into the file: it starts at from, and loops back there when it reaches until.",
+      "title": "Solo Rollo SoHo",
+      "file": "assets/audio/music/solo-rollo-soho.mp3",
+      "unlock": 0
+    },
+    {
+      "title": "Morning Come",
+      "file": "assets/audio/music/morning-come.mp3",
+      "unlock": 0
+    },
+    {
+      "title": "New Daylight",
+      "file": "assets/audio/music/new-daylight.mp3",
+      "unlock": 0
+    },
+    {
+      "title": "Remember Summer Time",
+      "file": "assets/audio/music/remember-summer-time.mp3",
+      "unlock": 0
+    },
+    {
+      "title": "Love Song",
+      "file": "assets/audio/music/love-song.mp3",
+      "unlock": 0
+    },
+    {
+      "title": "The Adventure",
+      "file": "assets/audio/music/the-adventure.mp3",
+      "unlock": 0
+    },
+    {
       "title": "Summer Coney Island",
       "file": "assets/audio/music/summer-coney-island.mp3",
-      "areas": ["coney", "luna", "cyclone", "boardwalk"],
+      "unlock": 0
+    },
+    {
+      "title": "Rather Have You",
+      "file": "assets/audio/music/rather-have-you.mp3",
+      "unlock": 0
+    },
+    {
+      "title": "Let Spring Come Again",
+      "file": "assets/audio/music/let-spring-come-again.mp3",
+      "unlock": 0
+    }
+  ],
+  "places": [
+    {
+      "_help": "A song that belongs to certain areas and always plays there. from and until are seconds into the file: it starts at from, and loops back there when it reaches until.",
+      "title": "Solo Rollo SoHo",
+      "file": "assets/audio/music/solo-rollo-soho.mp3",
+      "areas": [
+        "soho"
+      ],
+      "fadeIn": 1.5,
+      "fadeOut": 2.4
+    },
+    {
+      "title": "Remember Summer Time",
+      "file": "assets/audio/music/remember-summer-time.mp3",
+      "areas": [
+        "ocean",
+        "sobe",
+        "wynwood",
+        "havana",
+        "bay",
+        "vice"
+      ],
+      "fadeIn": 1.5,
+      "fadeOut": 2.4
+    },
+    {
+      "title": "Summer Coney Island",
+      "file": "assets/audio/music/summer-coney-island.mp3",
+      "areas": [
+        "coney",
+        "luna",
+        "cyclone",
+        "boardwalk"
+      ],
       "from": 5,
       "until": 187.6,
       "delay": 2,
@@ -33,10 +96,67 @@
       "pauseWithGame": true
     }
   ],
-  "billboards": ["assets/images/solo-rollo-soho.jpg", "assets/images/island-girl-reflections-ii.jpg", "assets/images/rachel-haymer-photo.jpg"],
+  "_keys": "The musical key of each song, so every ukulele sound fits it: up is the number of semitones from C to the major five-note scale that fits, cents is how far the recording is from concert pitch. Measured from the files.",
+  "keys": {
+    "assets/audio/music/solo-rollo-soho.mp3": {
+      "up": 5,
+      "cents": 3
+    },
+    "assets/audio/music/summer-coney-island.mp3": {
+      "up": 5,
+      "cents": 2
+    },
+    "assets/audio/music/ralph-lauren.mp3": {
+      "up": 1,
+      "cents": 5
+    },
+    "assets/audio/music/emerald.mp3": {
+      "up": 2
+    },
+    "assets/audio/music/love-song.mp3": {
+      "up": 0
+    },
+    "assets/audio/music/morning-come.mp3": {
+      "up": 0,
+      "cents": 1
+    },
+    "assets/audio/music/new-daylight.mp3": {
+      "up": 10,
+      "cents": 5
+    },
+    "assets/audio/music/remember-summer-time.mp3": {
+      "up": 4,
+      "cents": 6
+    },
+    "assets/audio/music/the-adventure.mp3": {
+      "up": 6,
+      "cents": -1
+    },
+    "assets/audio/music/rather-have-you.mp3": {
+      "up": 7,
+      "cents": 2
+    },
+    "assets/audio/music/let-spring-come-again.mp3": {
+      "up": 7,
+      "cents": 4
+    }
+  },
+  "tempo": {
+    "assets/audio/music/solo-rollo-soho.mp3": {
+      "bpm": 87,
+      "first": 0.251
+    }
+  },
+  "billboards": [
+    "assets/images/solo-rollo-soho.jpg",
+    "assets/images/island-girl-reflections-ii.jpg",
+    "assets/images/rachel-haymer-photo.jpg"
+  ],
   "memorial": "",
   "_memorial": "The wall at Nipsey Hussle Square in California. Leave it empty for the painted tribute, or put an approved picture here (four times as wide as it is high).",
-  "ads": ["assets/images/urbvn-architects-nyc.jpg"],
+  "ads": [
+    "assets/images/urbvn-architects-nyc.jpg"
+  ],
   "_ads": "Square pictures for ads by other businesses. The first one is shown around New York, mostly in the subway.",
   "links": {
     "spotify": "",
@@ -44,15 +164,36 @@
     "youtube": "",
     "website": ""
   },
-  "songs": [
-    { "title": "Island Girl Reflections II", "file": "assets/audio/music/island-girl-reflections-ii.mp3", "unlock": 0 },
-    { "title": "Solo Rollo SoHo", "file": "assets/audio/music/solo-rollo-soho.mp3", "unlock": 0 },
-    { "title": "Summer Coney Island", "file": "assets/audio/music/summer-coney-island.mp3", "unlock": 0 }
-  ],
   "rewards": [
-    { "at": 100, "type": "song", "title": "Song preview", "note": "Coming soon from Rachel", "file": "", "url": "" },
-    { "at": 250, "type": "art", "title": "Exclusive artwork", "note": "Coming soon from Rachel", "file": "", "url": "" },
-    { "at": 500, "type": "video", "title": "Music video", "note": "Coming soon from Rachel", "file": "", "url": "" },
-    { "at": 1000, "type": "outfit", "title": "Special outfit", "note": "Coming soon to Rachel's closet" }
+    {
+      "at": 100,
+      "type": "song",
+      "title": "Song preview",
+      "note": "Coming soon from Rachel",
+      "file": "",
+      "url": ""
+    },
+    {
+      "at": 250,
+      "type": "art",
+      "title": "Exclusive artwork",
+      "note": "Coming soon from Rachel",
+      "file": "",
+      "url": ""
+    },
+    {
+      "at": 500,
+      "type": "video",
+      "title": "Music video",
+      "note": "Coming soon from Rachel",
+      "file": "",
+      "url": ""
+    },
+    {
+      "at": 1000,
+      "type": "outfit",
+      "title": "Special outfit",
+      "note": "Coming soon to Rachel's closet"
+    }
   ]
 }

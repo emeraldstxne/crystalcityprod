@@ -12,11 +12,11 @@
     },
     {
       "id": "phree", "name": "PHREE ART", "first": "Phree", "tag": "California", "about": "He paints the whole coast on the run, from Inglewood to the Golden Gate.", "unlock": 0, "unlockCollect": 4444, "start": "california", "tour": ["california", "crystal", "nyc", "miami", "hawaii"], "everywhere": true, "model": "phree", "rig": "phree", "light": "#ffc21a", "collect": ["crown", "redUke"], "welcome": "Welcome to California",
-      "_songs": "His music goes here when it arrives, the same way as Josh's and Emerald's. Until then California plays the song set for it in artist.json."
+      "_songs": "His music goes here when it arrives, the same way as Josh's and Emerald's. Until then he runs to Rachel's album."
     },
     {
       "id": "dan", "name": "Dan", "first": "Dan", "tag": "The Danisphere", "about": "The rarest Homie of all. Campus to courtside in sandals. Unlock him and the Danisphere opens for everyone.", "unlock": 0, "unlockCollect": 5555, "start": "dani", "tour": ["dani", "nyc", "miami", "hawaii", "crystal", "california"], "night": ["nyc"], "everywhere": true, "model": "dan", "rig": "dan", "light": "#ffc94a", "gold": true, "collect": ["redUke", "laptop"], "welcome": "Welcome to the Danisphere",
-      "_songs": "His song goes here when it arrives, the same way as Josh's and Emerald's. Until then the Danisphere plays the song set for dani in artist.json."
+      "_songs": "His song goes here when it arrives, the same way as Josh's and Emerald's. Until then he runs to Rachel's album."
     }
   ]
 }

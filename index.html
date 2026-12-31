@@ -3,12 +3,22 @@
 <head>
 <meta charset="utf-8">
 <script>
-/* Always open at the top (phones restore the last scroll spot, which lands mid-page). Section links like /#work still work. */
+/* Always open at the top (phones restore the last scroll spot, which lands mid-page).
+   Entering through the entry screen always starts at the top too, so a leftover #section in the address is dropped,
+   unless the visitor just clicked a section link on one of our own pages (city pages, /quote). */
 if("scrollRestoration" in history) history.scrollRestoration="manual";
-function ccTop(){ if(!location.hash) window.scrollTo(0,0); }
+(function(){
+  var seen=false, own=document.referrer.indexOf(location.origin+"/")===0&&document.referrer.split("#")[0]!==location.href.split("#")[0];
+  try{ seen=sessionStorage.getItem("ccEntered")==="1"; }catch(e){}
+  if(location.hash&&!seen&&!own&&!/[?&]nogate\b/.test(location.search)) try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+})();
+/* "instant" matters: the page has smooth scrolling on, which would otherwise glide up from wherever it was */
+function ccJump(){ window.scrollTo({top:0,left:0,behavior:"instant"}); }
+function ccTop(){ if(!location.hash&&!window.__ccMoved) ccJump(); }
+["wheel","touchmove","keydown"].forEach(function(t){ addEventListener(t,function(){ var g=document.getElementById("ccGate"); if(!g||!g.classList.contains("show")||g.classList.contains("out")) window.__ccMoved=1; },{passive:true}); });
 ccTop();
 addEventListener("load",ccTop);
-addEventListener("pageshow",ccTop);
+addEventListener("pageshow",function(e){ if(!e.persisted) ccTop(); });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.add("js");
@@ -16,7 +26,7 @@ addEventListener("pageshow",ccTop);
 if(matchMedia("(max-width:760px), (pointer:coarse) and (max-height:500px)").matches) document.documentElement.classList.add("ph");</script>
 <link rel="preload" as="image" href="assets/logo-sm.webp" type="image/webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/cine/poster-logo.webp" type="image/webp" media="(min-width:761px)" fetchpriority="high">
-<link rel="preload" as="image" href="assets/video/phreeart-hero-m.webp" type="image/webp" media="(max-width:760px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/video/phreeart-hero-hd.webp" type="image/webp" media="(max-width:760px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/cine/city/l/000.webp" type="image/webp" media="(min-width:761px)">
 <title>Crystal City Productions | Video Production Company — DFW, Miami, Chicago, NYC &amp; LA</title>
 <meta name="description" content="Crystal City Productions is a Dallas–Fort Worth video production company: commercials, real estate videography, social media content and targeted ads. Also serving Miami, Chicago, New York, Los Angeles and worldwide.">
@@ -879,7 +889,7 @@ html body .cine-list b{font-size:18px; font-weight:700!important; letter-spacing
    ============================================================ */
 html.ph .cine{display:none}
 .mhero{min-height:100vh; min-height:100svh; padding:96px 0 84px; background:#000}
-.mhero .hero-bg{background:#000 url("assets/video/phreeart-hero-m.webp") 50% 50%/cover no-repeat}
+.mhero .hero-bg{background:url("assets/video/phreeart-hero-hd.webp") 50% 50%/cover no-repeat,#000 url("assets/video/phreeart-hero-m.webp") 50% 50%/cover no-repeat}
 .mhero .hero-video{opacity:1; background:none}
 .mhero .hero-vshade{background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.56) 45%,rgba(0,0,0,.9) 100%)}
 .mhero .skyline{opacity:.5}
@@ -1220,7 +1230,7 @@ body.menu-open .burger i:nth-child(1),body.menu-open .burger i:nth-child(3){top:
 #ccGate{position:fixed;inset:0;z-index:10000;display:none;place-items:center;text-align:center;padding:24px;
   background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(233,188,83,.13),transparent 70%),#08080A;
   transition:opacity .9s ease,visibility .9s}
-html.ph #ccGate{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.6) 50%,rgba(0,0,0,.82)),#000 url("assets/video/phreeart-hero-m.webp") 50% 50%/cover no-repeat}
+html.ph #ccGate{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.6) 50%,rgba(0,0,0,.82)),url("assets/video/phreeart-hero-hd.webp") 50% 50%/cover no-repeat,#000 url("assets/video/phreeart-hero-m.webp") 50% 50%/cover no-repeat}
 html.ph #ccGate p,html.ph #ccGate .g-quiet{color:rgba(243,239,230,.9)}
 #ccGate.show{display:grid}
 #ccGate.out{opacity:0;visibility:hidden}
@@ -1350,7 +1360,7 @@ document.getElementById("ccAudio").src="assets/audio/"+(matchMedia("(pointer:coa
 <template id="phoneTop">
 <section class="hero mhero" id="top" aria-label="Crystal City Productions">
   <div class="hero-bg">
-    <video class="hero-video" src="assets/video/phreeart-hero-m.mp4" poster="assets/video/phreeart-hero-m.webp" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+    <video class="hero-video" src="assets/video/phreeart-hero-hd.mp4" poster="assets/video/phreeart-hero-hd.webp" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
     <div class="hero-vshade"></div>
     <div class="grid"></div>
     <div class="glow"></div>
@@ -1640,7 +1650,7 @@ if(document.documentElement.classList.contains("ph")) (function(){
 
 <!-- ===================== CONTACT ===================== -->
 <section class="sec" id="contact">
-  <div class="fin-film" aria-hidden="true"><video data-loop="assets/video/phreeart-finale.mp4" data-phone="assets/video/phreeart-hero-m.mp4" poster="assets/video/phreeart-finale.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+  <div class="fin-film" aria-hidden="true"><video data-loop="assets/video/phreeart-finale.mp4" data-phone="assets/video/phreeart-hero-hd.mp4" poster="assets/video/phreeart-finale.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
   <div class="wrap">
     <div class="sec-head rv">
       <div>
@@ -2637,7 +2647,8 @@ if(!document.documentElement.classList.contains("ph")){
     else if(withSound){ var a=document.getElementById("ccAudio"); if(a.paused){ a.play().catch(function(){}); } }
     try{ sessionStorage.setItem("ccEntered","1"); }catch(e){}
     var t=location.hash&&document.getElementById(location.hash.slice(1));
-    if(t) t.scrollIntoView({behavior:"instant",block:"start"}); else window.scrollTo(0,0);
+    if(t) t.scrollIntoView({behavior:"instant",block:"start"});
+    else { ccJump(); requestAnimationFrame(ccTop); setTimeout(ccTop,150); }   /* again once the phone's toolbar has settled */
     g.classList.add("out"); setTimeout(function(){ g.remove(); },1000);
   }
   g.querySelector(".g-go").addEventListener("click",function(e){ e.stopPropagation(); enter(true); });
